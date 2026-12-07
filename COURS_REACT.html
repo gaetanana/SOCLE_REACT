@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cours React — TP1 au Cinéclub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  : un tuteur direct, qui montre le code complet et les pièges
+   IDEA   : un plan de ligne de métro — chaque TP est une station, tu es au Cinéclub
+   PICTURE: la ligne des 7 TP, avec les notions de chaque station en arrêts cliquables
+   COLOUR and TYPE: fond bleu nuit #0a2540 partout, ciel #8fd3ff, accent rose #ff5c8a ; Hanken Grotesk + JetBrains Mono pour le code
+   LAYOUT : bandeau titre + ligne, menu des chapitres, puis un chapitre par bande pleine largeur */
+:root{color-scheme:dark;--bg:#0a2540;--bg2:#0c2b4a;--code:#061a2f;--ink:#eaf3fb;--muted:#a6bed4;--sky:#8fd3ff;--pink:#ff5c8a;--line:rgba(143,211,255,.22)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--sky)}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.86em;overflow-wrap:anywhere;background:rgba(143,211,255,.1);padding:1px 5px;border-radius:4px;color:#d6ecff}
+pre,.scroll{overflow-x:auto}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.inner{max-width:980px;margin:0 auto}
+
+/* Bandeau */
+.hero{padding-bottom:clamp(36px,5vw,72px)}
+.hero h1{font-weight:300;font-size:clamp(36px,6vw,60px);line-height:1.05;margin:0 0 16px;text-wrap:balance;color:#fff}
+.hero .lead{max-width:62ch;color:var(--muted);margin:0}
+.hero .lead strong{color:var(--ink)}
+.ligne{list-style:none;margin:40px auto 0;padding:0;max-width:1240px;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));position:relative}
+.ligne::before{content:"";position:absolute;left:5.56%;right:5.56%;top:13px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--sky) 0 87.5%,var(--pink) 87.5%)}
+.station{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 4px}
+.point{width:32px;height:32px;border-radius:50%;background:var(--bg);border:6px solid var(--sky);position:relative;z-index:1;flex:none}
+.station b{margin-top:12px;font-size:18px;color:#fff;line-height:1.2}
+.station small{color:var(--muted);font-size:14px}
+.ici .point{border-color:var(--pink);animation:pulse 2.2s ease-out infinite}
+.ici small{color:var(--pink);font-weight:600}
+.chips{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:12px}
+.chips a{font-size:14px;text-decoration:none;padding:6px 11px;border-radius:999px;background:rgba(143,211,255,.12);color:var(--sky);white-space:nowrap}
+.chips a:hover,.chips a:focus-visible{background:var(--sky);color:var(--bg)}
+.ici .chips a{background:var(--pink);color:#fff;font-weight:600}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,92,138,.6)}100%{box-shadow:0 0 0 18px rgba(255,92,138,0)}}
+@media (prefers-reduced-motion:reduce){.ici .point{animation:none}html{scroll-behavior:auto}}
+@media (max-width:900px){
+  .ligne{grid-template-columns:minmax(0,1fr);gap:0}
+  .ligne::before{left:13px;right:auto;top:8px;bottom:8px;width:6px;height:auto;background:linear-gradient(180deg,var(--sky) 0 88%,var(--pink) 88%)}
+  .station{display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:14px;text-align:left;align-items:start;padding:0 0 22px}
+  .station .point{grid-row:1 / span 3}
+  .station b{margin-top:2px}
+  .chips{flex-direction:row;flex-wrap:wrap;align-items:flex-start;margin-top:8px}
+}
+
+/* Menu des chapitres */
+.toc{z-index:5;background:rgba(7,28,50,.96);border-block:1px solid var(--line)}
+.toc .scroll{display:flex;gap:2px;padding:0 max(5vw,16px);max-width:1240px;margin:0 auto;scrollbar-width:thin}
+.toc a{flex:none;display:block;padding:12px;color:var(--muted);text-decoration:none;font-size:15px;white-space:nowrap;border-bottom:3px solid transparent}
+.toc a:hover,.toc a.on{color:#fff;border-bottom-color:var(--pink)}
+@media (min-width:900px){.toc{position:sticky;top:0}}
+
+/* Chapitres */
+.chap:nth-of-type(even){background:var(--bg2)}
+.chap h2{font-weight:300;font-size:clamp(28px,3.6vw,42px);line-height:1.08;margin:0 0 10px;color:#fff;text-wrap:balance}
+.chap h3{font-size:20px;color:var(--sky);margin:36px 0 8px;font-weight:600}
+.vu{margin:0 0 20px;color:var(--muted);font-size:15px}
+.vu span{color:var(--pink);font-weight:600;margin-right:6px}
+.intro p,.chap>.inner>p{max-width:70ch}
+.intro p:first-child{font-size:18px}
+figure.code{margin:22px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--code)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 6px 6px 14px;border-bottom:1px solid var(--line);background:rgba(143,211,255,.06)}
+figure.code figcaption span{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--sky)}
+figure.mauvais{border-color:rgba(255,92,138,.5)}
+figure.mauvais figcaption span{color:var(--pink)}
+.copier{font:600 14px "Hanken Grotesk",sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:8px;padding:0 14px;min-height:40px;cursor:pointer}
+.copier:hover{border-color:var(--sky)}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+pre{margin:0;padding:16px 18px;font:14px/1.6 "JetBrains Mono",ui-monospace,monospace;tab-size:2}
+pre code{background:none;padding:0;font-size:inherit;color:#dbe8f5;overflow-wrap:normal}
+table{width:100%;border-collapse:collapse;margin:20px 0;font-size:15px}
+th{text-align:left;color:var(--muted);font-weight:600;padding:8px 12px;border-bottom:2px solid var(--line)}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+td code{white-space:normal}
+.pieges{margin:30px 0 22px;padding:16px 20px;border:1px solid rgba(255,92,138,.4);border-radius:10px;background:rgba(255,92,138,.07)}
+.pieges h3{margin:0 0 6px;color:var(--pink);font-size:18px}
+.pieges ul{margin:0;padding-left:20px}
+.pieges li{margin:6px 0}
+.etapes{max-width:70ch;padding-left:22px}.etapes li{margin:6px 0;padding-left:4px}.etapes li::marker{color:var(--pink);font-weight:700}
+.doc{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.doc span{color:var(--muted);font-size:15px;margin-right:4px}
+.doc a{font-size:15px;text-decoration:none;padding:10px 14px;border:1px solid var(--line);border-radius:999px;color:var(--sky)}
+.doc a:hover{border-color:var(--sky);background:rgba(143,211,255,.08)}
+
+/* Schéma « remonter l'état » */
+.flux{margin:24px 0;padding:22px;border:1px solid var(--line);border-radius:12px;background:var(--code);text-align:center}
+.noeud{display:inline-block;padding:12px 18px;border:2px solid var(--sky);border-radius:10px;background:var(--bg)}
+.noeud b{display:block;color:#fff;font-size:18px}
+.noeud small{display:block;color:var(--muted);font-size:14px}
+.noeud.parent{background:rgba(143,211,255,.14)}
+.noeud.parent small{color:var(--sky);font-weight:600}
+.branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:6px}
+.branche{display:flex;flex-direction:column;align-items:center;gap:8px}
+.bas{color:var(--sky);font-family:"JetBrains Mono",monospace;font-size:13px;padding:8px 0}
+.noeud small.haut{color:var(--pink);font-family:"JetBrains Mono",monospace;font-size:13px;margin-top:4px}
+@media (max-width:600px){.branches{grid-template-columns:minmax(0,1fr)}}
+
+/* Pied */
+.fin{background:#071c33}
+.fin h2{font-weight:300;font-size:clamp(26px,3vw,36px);margin:0 0 18px;color:#fff}
+.biblio{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.biblio li{padding:16px 18px;border:1px solid var(--line);border-radius:10px}
+.biblio a{font-weight:600;font-size:17px}
+.biblio p{margin:6px 0 0;color:var(--muted);font-size:15px}
+
+/* Coloration du code (highlight.js) */
+.hljs-keyword,.hljs-meta .hljs-keyword{color:#ff8fb0}
+.hljs-string,.hljs-number,.hljs-literal{color:#ffd59a}
+.hljs-title,.hljs-title.function_,.hljs-name,.hljs-built_in{color:#8fd3ff}
+.hljs-attr,.hljs-property{color:#b9c8ff}
+.hljs-comment{color:#7591ad;font-style:italic}
+.hljs-type,.hljs-title.class_{color:#7fe3d6}
+.hljs-selector-class,.hljs-selector-tag,.hljs-selector-attr{color:#8fd3ff}
+
+@media (max-width:600px){
+  body{font-size:16px}
+  pre{font-size:13px;padding:14px}
+  table{font-size:13px}
+  .stack thead{display:none}
+  .stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}
+  .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}
+  .stack td:empty{display:none}
+}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="inner">
+    <h1>React, du TP1 à Bon à tirer</h1>
+    <p class="lead">Toutes les notions vues en TP, dans l’ordre où elles sont arrivées. Chaque chapitre&nbsp;: l’idée en quelques lignes, un exemple <strong>complet</strong> (imports + utilisation), les pièges, et la doc officielle. Les exemples portent sur une ludothèque, pas sur tes TP&nbsp;: <strong>à toi de transposer</strong>.</p>
+  </div>
+  <ol class="ligne" aria-label="Parcours des TP React"><li class="station"><span class="point" aria-hidden="true"></span><b>TP1</b><small>Trombinoscope</small><div class="chips"><a href="#projet">Projet Vite</a><a href="#jsx">JSX</a><a href="#listes">Listes</a></div></li><li class="station"><span class="point" aria-hidden="true"></span><b>Catalogue</b><small>Produits</small><div class="chips"><a href="#props">Props</a><a href="#listes">Listes</a></div></li><li class="station"><span class="point" aria-hidden="true"></span><b>Donjon</b><small>16 blocs</small><div class="chips"><a href="#types">Types TS</a><a href="#conditions">Conditions</a><a href="#evenements">Événements</a><a href="#state">useState</a><a href="#formulaires">Formulaires</a><a href="#filtrer">Filtrer / trier</a><a href="#remonter">Remonter l’état</a></div></li><li class="station"><span class="point" aria-hidden="true"></span><b>Comptoir</b><small>Formules du midi</small><div class="chips"><a href="#state">useState</a><a href="#remonter">Remonter l’état</a></div></li><li class="station"><span class="point" aria-hidden="true"></span><b>Musée</b><small>Salles</small><div class="chips"><a href="#immutabilite">Modifier le state</a><a href="#filtrer">Filtrer / trier</a></div></li><li class="station"><span class="point" aria-hidden="true"></span><b>Matériel</b><small>Demandes</small><div class="chips"><a href="#formulaires">Formulaires</a><a href="#immutabilite">Modifier le state</a><a href="#effet">useEffect</a></div></li><li class="station"><span class="point" aria-hidden="true"></span><b>Cinéclub</b><small>Routes</small><div class="chips"><a href="#router">React Router</a></div></li><li class="station"><span class="point" aria-hidden="true"></span><b>Radio</b><small>Émissions</small><div class="chips"><a href="#fetch">fetch / async</a></div></li><li class="station ici"><span class="point" aria-hidden="true"></span><b>Bon à tirer</b><small>Tu es ici</small><div class="chips"><a href="#remonter">Remonter l’état</a><a href="#filtrer">Filtrer / trier</a><a href="#effet">useEffect</a><a href="#router">React Router</a></div></li></ol>
+</header>
+
+<nav class="toc" aria-label="Chapitres"><div class="scroll"><a href="#projet">Projet Vite</a><a href="#jsx">JSX</a><a href="#types">Types TS</a><a href="#props">Props</a><a href="#conditions">Conditions</a><a href="#listes">Listes</a><a href="#evenements">Événements</a><a href="#state">useState</a><a href="#immutabilite">Modifier le state</a><a href="#formulaires">Formulaires</a><a href="#filtrer">Filtrer / trier</a><a href="#remonter">Remonter l’état</a><a href="#effet">useEffect</a><a href="#router">React Router</a><a href="#fetch">fetch / async</a></div></nav>
+
+
+<section class="chap" id="projet">
+  <div class="inner">
+    <h2>Le projet Vite et le point d’entrée</h2>
+    <p class="vu"><span>Vu dans</span> tous les TP · <code>.jsx</code> pour TP1 et Catalogue, <code>.tsx</code> à partir du Donjon</p>
+    <div class="intro"><p>Vite crée le squelette du projet et lance un serveur de développement. <code>npm install</code> télécharge les dépendances dans <code>node_modules</code>, <code>npm run dev</code> lance le site. Dans <code>index.html</code>, il n’y a qu’une <code>&lt;div id="root"&gt;</code> : <code>main.tsx</code> y « monte » ton composant <code>App</code>, et tout le reste est du React.</p><p>Un fichier <code>.tsx</code> contient du JSX (des balises). Un fichier <code>.ts</code> ne contient que des données, des types ou des fonctions de calcul.</p></div>
+    <figure class="code"><figcaption><span>Terminal</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-bash">npm create vite@latest ludotheque -- --template react-ts
+cd ludotheque
+npm install
+npm run dev        # ouvre l'adresse affichée après « Local »</code></pre></figure><figure class="code"><figcaption><span>src/main.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import App from './App'
+import './styles/style.css'
+
+// Le ! dit à TypeScript : « cet élément existe, il n'est pas null »
+createRoot(document.getElementById('root')!).render(
+  &lt;StrictMode&gt;
+    &lt;App /&gt;
+  &lt;/StrictMode&gt;,
+)</code></pre></figure>
+    <div class="pieges"><h3>Pièges</h3><ul><li>En développement, <code>StrictMode</code> exécute tes composants <strong>deux fois</strong> pour repérer les erreurs : un <code>console.log</code> affiché en double est normal.</li><li>Une image de <code>public/</code> s’écrit sans <code>public</code> : <code>public/logo.png</code> → <code>src="/logo.png"</code>.</li></ul></div>
+    <nav class="doc" aria-label="Documentation Le projet Vite et le point d’entrée"><span>Doc officielle</span><a href="https://vite.dev/guide/" target="_blank" rel="noopener">Guide Vite ↗</a><a href="https://fr.react.dev/learn/typescript" target="_blank" rel="noopener">React + TypeScript ↗</a><a href="https://fr.react.dev/reference/react/StrictMode" target="_blank" rel="noopener">StrictMode ↗</a></nav>
+  </div>
+</section>
+<section class="chap" id="jsx">
+  <div class="inner">
+    <h2>Composants et JSX</h2>
+    <p class="vu"><span>Vu dans</span> TP1 (trombinoscope, <code>Profil.jsx</code>), Donjon blocs 01 à 03</p>
+    <div class="intro"><p>Un <strong>composant</strong> est une fonction dont le nom commence par une majuscule et qui renvoie du JSX. Le <strong>JSX</strong> ressemble à du HTML, avec quatre différences : <code>className</code> au lieu de <code>class</code>, <code>style</code> reçoit un objet <code>{{ }}</code>, toutes les balises se ferment (<code>&lt;img /&gt;</code>) et le composant renvoie <strong>un seul</strong> élément racine (un fragment <code>&lt;&gt;…&lt;/&gt;</code> suffit).</p><p>Entre accolades <code>{ }</code>, tu peux mettre n’importe quelle <strong>expression</strong> JavaScript : une variable, un calcul, un appel de fonction. Pas d’instruction (<code>if</code>, <code>for</code>) dedans.</p></div>
+    <figure class="code"><figcaption><span>src/components/Bienvenue.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">export function Bienvenue() {
+  const nomClub = 'Ludothèque du quartier'
+  const nbJeux = 4
+
+  return (
+    &lt;&gt;
+      &lt;h1 className="titre"&gt;{nomClub}&lt;/h1&gt;
+      &lt;p style={{ color: 'tomato', fontWeight: 'bold' }}&gt;
+        {nbJeux} jeux à emprunter, {nbJeux * 2} parties par semaine
+      &lt;/p&gt;
+      &lt;img src="/logo.png" alt="Logo de la ludothèque" /&gt;
+    &lt;/&gt;
+  )
+}</code></pre></figure><figure class="code"><figcaption><span>src/App.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { Bienvenue } from './components/Bienvenue'
+
+export default function App() {
+  return (
+    &lt;main&gt;
+      &lt;Bienvenue /&gt;
+    &lt;/main&gt;
+  )
+}</code></pre></figure><h3>Export nommé ou export par défaut</h3><table class="stack"><thead><tr><th>Dans le fichier du composant</th><th>Pour l’importer</th></tr></thead><tbody><tr><td><code>export function Bienvenue()</code></td><td><code>import { Bienvenue } from './Bienvenue'</code> — accolades, nom exact</td></tr><tr><td><code>export default function App()</code></td><td><code>import App from './App'</code> — sans accolades, un seul par fichier</td></tr></tbody></table><p><code>./</code> part du dossier du fichier où tu écris, <code>../</code> remonte d’un dossier. Les deux styles marchent : choisis-en un et garde-le dans tout le projet.</p>
+    <div class="pieges"><h3>Pièges</h3><ul><li>Un composant nommé en minuscule (<code>bienvenue</code>) est pris pour une balise HTML inconnue : rien ne s’affiche.</li><li><code>style="color: red"</code> ne marche pas en JSX : il faut <code>style={{ color: 'red' }}</code> (propriétés en camelCase : <code>fontWeight</code>, <code>flexWrap</code>).</li></ul></div>
+    <nav class="doc" aria-label="Documentation Composants et JSX"><span>Doc officielle</span><a href="https://fr.react.dev/learn/your-first-component" target="_blank" rel="noopener">Ton premier composant ↗</a><a href="https://fr.react.dev/learn/writing-markup-with-jsx" target="_blank" rel="noopener">Écrire du JSX ↗</a><a href="https://fr.react.dev/learn/javascript-in-jsx-with-curly-braces" target="_blank" rel="noopener">Les accolades en JSX ↗</a><a href="https://fr.react.dev/learn/importing-and-exporting-components" target="_blank" rel="noopener">Importer / exporter ↗</a></nav>
+  </div>
+</section>
+<section class="chap" id="types">
+  <div class="inner">
+    <h2>TypeScript utile pour React</h2>
+    <p class="vu"><span>Vu dans</span> Donjon <code>types.ts</code>, Comptoir <code>product.ts</code>, Matériel <code>requests.ts</code>, Cinéclub <code>films.ts</code></p>
+    <div class="intro"><p>Un <code>type</code> décrit la forme d’un objet. Une <strong>union</strong> <code>'a' | 'b'</code> limite une valeur à une liste précise : TypeScript refuse toute autre valeur. <code>Jeu[]</code> veut dire « tableau de Jeu ». <code>Jeu | undefined</code> veut dire « un Jeu, ou rien » : c’est ce que renvoie <code>find</code>.</p><p>Ce fichier de données sert à <strong>tous les exemples</strong> du cours.</p></div>
+    <figure class="code"><figcaption><span>src/data/jeux.ts</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">export type Categorie = 'strategie' | 'ambiance' | 'cooperatif'
+
+export type Jeu = {
+  id: string          // identifiant stable, réutilisé dans l'URL
+  nom: string
+  categorie: Categorie
+  joueursMax: number
+  disponible: boolean
+}
+
+export const jeux: Jeu[] = [
+  { id: 'catan', nom: 'Catan', categorie: 'strategie', joueursMax: 4, disponible: true },
+  { id: 'dixit', nom: 'Dixit', categorie: 'ambiance', joueursMax: 8, disponible: false },
+  { id: 'pandemie', nom: 'Pandémie', categorie: 'cooperatif', joueursMax: 4, disponible: true },
+  { id: 'codenames', nom: 'Codenames', categorie: 'ambiance', joueursMax: 8, disponible: true },
+]</code></pre></figure><figure class="code"><figcaption><span>src/utils/outils.ts</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { jeux, type Jeu, type Categorie } from '../data/jeux'
+
+export function trouverJeu(id: string): Jeu | undefined {
+  return jeux.find((jeu) =&gt; jeu.id === id)   // le jeu… ou undefined
+}
+
+export function libelle(categorie: Categorie): string {
+  if (categorie === 'strategie') return 'Stratégie'
+  if (categorie === 'ambiance') return 'Ambiance'
+  return 'Coopératif'   // TypeScript sait qu'il ne reste que 'cooperatif'
+}
+// libelle('sport')  → erreur : 'sport' n'est pas une Categorie</code></pre></figure><figure class="code"><figcaption><span>src/App.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { trouverJeu, libelle } from './utils/outils'
+
+export default function App() {
+  const jeu = trouverJeu('dixit')
+
+  return (
+    &lt;main&gt;
+      {/* jeu peut être undefined : on teste AVANT de lire jeu.nom */}
+      &lt;p&gt;{jeu !== undefined ? jeu.nom + ' · ' + libelle(jeu.categorie) : 'Jeu inconnu'}&lt;/p&gt;
+    &lt;/main&gt;
+  )
+}</code></pre></figure>
+    <div class="pieges"><h3>Pièges</h3><ul><li><code>import type { Jeu } from …</code> et <code>import { jeux, type Jeu } from …</code> font la même chose pour le type : le mot <code>type</code> dit « ceci n’existe que pour TypeScript ».</li><li>Lire <code>jeu.nom</code> sans tester <code>undefined</code> → erreur TS « possibly undefined ». C’est TypeScript qui t’évite un plantage à l’exécution.</li></ul></div>
+    <nav class="doc" aria-label="Documentation TypeScript utile pour React"><span>Doc officielle</span><a href="https://fr.react.dev/learn/typescript" target="_blank" rel="noopener">React et TypeScript ↗</a><a href="https://www.typescriptlang.org/docs/handbook/2/everyday-types.html" target="_blank" rel="noopener">Types de base TS (unions) ↗</a><a href="https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Global_Objects/Array/find" target="_blank" rel="noopener">Array.find ↗</a></nav>
+  </div>
+</section>
+<section class="chap" id="props">
+  <div class="inner">
+    <h2>Props et children</h2>
+    <p class="vu"><span>Vu dans</span> Catalogue (<code>listeProduits</code>), Comptoir <code>ProductCard</code>, Donjon bloc 14 (<code>Panel</code>), Bon à tirer <code>ProofCard</code></p>
+    <div class="intro"><p>Les <strong>props</strong> sont les paramètres d’un composant : le parent les écrit comme des attributs, l’enfant les lit dans <code>props</code>. On décrit leur forme dans un type <code>XxxProps</code>. Un enfant ne modifie <strong>jamais</strong> ses props : elles sont en lecture seule.</p><p><code>children</code> est une prop spéciale : tout ce que tu écris <strong>entre</strong> <code>&lt;Cadre&gt;</code> et <code>&lt;/Cadre&gt;</code>. Son type est <code>ReactNode</code>.</p></div>
+    <figure class="code"><figcaption><span>src/components/CarteJeu.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import type { Jeu } from '../data/jeux'
+
+type CarteJeuProps = {
+  jeu: Jeu
+  etiquette: string
+}
+
+export function CarteJeu(props: CarteJeuProps) {
+  return (
+    &lt;article className="carte"&gt;
+      &lt;h2&gt;{props.jeu.nom}&lt;/h2&gt;
+      &lt;p&gt;Jusqu'à {props.jeu.joueursMax} joueurs · {props.etiquette}&lt;/p&gt;
+    &lt;/article&gt;
+  )
+}</code></pre></figure><figure class="code"><figcaption><span>src/App.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { CarteJeu } from './components/CarteJeu'
+import { jeux } from './data/jeux'
+
+export default function App() {
+  return (
+    &lt;main&gt;
+      &lt;CarteJeu jeu={jeux[0]} etiquette="Coup de cœur" /&gt;
+      &lt;CarteJeu jeu={jeux[1]} etiquette="Nouveauté" /&gt;
+    &lt;/main&gt;
+  )
+}</code></pre></figure><p>Variante courante dans la doc : déstructurer les props dans les parenthèses. <code>function CarteJeu({ jeu, etiquette }: CarteJeuProps)</code> puis <code>{jeu.nom}</code> au lieu de <code>{props.jeu.nom}</code>. Même résultat.</p><h3>Un cadre réutilisable avec children</h3><figure class="code"><figcaption><span>src/components/Cadre.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import type { ReactNode } from 'react'
+
+type CadreProps = {
+  titre: string
+  children: ReactNode   // ce qui est écrit entre &lt;Cadre&gt; et &lt;/Cadre&gt;
+}
+
+export function Cadre(props: CadreProps) {
+  return (
+    &lt;section className="cadre"&gt;
+      &lt;h2&gt;{props.titre}&lt;/h2&gt;
+      {props.children}
+    &lt;/section&gt;
+  )
+}</code></pre></figure><figure class="code"><figcaption><span>src/App.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { Cadre } from './components/Cadre'
+
+export default function App() {
+  return (
+    &lt;Cadre titre="Horaires"&gt;
+      &lt;p&gt;Mardi et jeudi, 18 h – 22 h&lt;/p&gt;
+    &lt;/Cadre&gt;
+  )
+}</code></pre></figure>
+    <div class="pieges"><h3>Pièges</h3><ul><li><code>function Carte(jeu: Jeu)</code> fonctionne si l’objet des props a exactement la forme d’un <code>Jeu</code>, mais tu ne peux plus rien ajouter d’autre. Préfère <code>props: { jeu: Jeu }</code> et <code>&lt;Carte jeu={jeu} /&gt;</code>.</li><li><code>key</code> n’est pas une prop : React la garde pour lui, <code>props.key</code> vaut toujours <code>undefined</code>.</li></ul></div>
+    <nav class="doc" aria-label="Documentation Props et children"><span>Doc officielle</span><a href="https://fr.react.dev/learn/passing-props-to-a-component" target="_blank" rel="noopener">Transmettre des props ↗</a><a href="https://fr.react.dev/learn/passing-props-to-a-component#passing-jsx-as-children" target="_blank" rel="noopener">JSX comme children ↗</a></nav>
+  </div>
+</section>
+<section class="chap" id="conditions">
+  <div class="inner">
+    <h2>Affichage conditionnel</h2>
+    <p class="vu"><span>Vu dans</span> Donjon bloc 04, Comptoir <code>OrderSummary</code>, Matériel <code>RequestCard</code>, Musée (<code>hidden</code>), Cinéclub <code>FilmPage</code>, Bon à tirer (badge et bouton Valider / Rouvrir)</p>
+    <div class="intro"><p>Trois outils : le <strong>retour anticipé</strong> (<code>if (…) return …</code> avant le JSX principal), le <strong>ternaire</strong> <code>condition ? A : B</code> quand il faut l’un <strong>ou</strong> l’autre, et <code>condition &amp;&amp; A</code> quand il faut A <strong>ou rien</strong>. Les attributs <code>disabled</code>, <code>hidden</code> ou <code>aria-pressed</code> reçoivent directement un booléen.</p></div>
+    <figure class="code"><figcaption><span>src/components/Disponibilite.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import type { Jeu } from '../data/jeux'
+
+type DisponibiliteProps = {
+  jeu: Jeu | undefined
+}
+
+export function Disponibilite(props: DisponibiliteProps) {
+  // 1. Retour anticipé : on traite d'abord le cas « rien »
+  if (props.jeu === undefined) {
+    return &lt;p&gt;Aucun jeu choisi.&lt;/p&gt;
+  }
+
+  // Ici, TypeScript sait que props.jeu est un Jeu
+  const dispo = props.jeu.disponible
+
+  return (
+    &lt;div className={dispo ? 'badge vert' : 'badge rouge'}&gt;
+      {/* 2. Ternaire : l'un OU l'autre */}
+      &lt;p&gt;{dispo ? 'Disponible' : 'Déjà emprunté'}&lt;/p&gt;
+
+      {/* 3. &amp;&amp; : affiché seulement si la condition est vraie */}
+      {props.jeu.joueursMax &gt;= 6 &amp;&amp; &lt;p&gt;Idéal en grand groupe&lt;/p&gt;}
+
+      &lt;button type="button" disabled={!dispo}&gt;Emprunter&lt;/button&gt;
+    &lt;/div&gt;
+  )
+}</code></pre></figure><figure class="code"><figcaption><span>src/App.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { Disponibilite } from './components/Disponibilite'
+import { jeux } from './data/jeux'
+
+export default function App() {
+  return (
+    &lt;main&gt;
+      &lt;Disponibilite jeu={jeux[1]} /&gt;
+      &lt;Disponibilite jeu={undefined} /&gt;
+    &lt;/main&gt;
+  )
+}</code></pre></figure>
+    <div class="pieges"><h3>Pièges</h3><ul><li><code>{nombre &amp;&amp; &lt;p&gt;…&lt;/p&gt;}</code> avec <code>nombre = 0</code> affiche « 0 » à l’écran. Écris une vraie condition : <code>{nombre &gt; 0 &amp;&amp; …}</code>.</li><li>Pas de <code>if</code> à l’intérieur des <code>{ }</code> du JSX : calcule avant le <code>return</code>, ou utilise un ternaire.</li></ul></div>
+    <nav class="doc" aria-label="Documentation Affichage conditionnel"><span>Doc officielle</span><a href="https://fr.react.dev/learn/conditional-rendering" target="_blank" rel="noopener">Affichage conditionnel ↗</a></nav>
+  </div>
+</section>
+<section class="chap" id="listes">
+  <div class="inner">
+    <h2>Listes : map et key</h2>
+    <p class="vu"><span>Vu dans</span> TP1 (élèves, liste de courses), Catalogue, Donjon bloc 07, Cinéclub <code>CatalogPage</code>, Bon à tirer <code>RegisterPage</code></p>
+    <div class="intro"><p><code>tableau.map(…)</code> transforme chaque élément en JSX. Chaque élément renvoyé doit porter une <strong>key</strong> : un identifiant <strong>stable</strong> et <strong>unique</strong> parmi ses frères (<code>id</code>, <code>slug</code>). React s’en sert pour savoir quelle carte a été ajoutée, supprimée ou déplacée.</p><p>La key se met sur <strong>l’élément que renvoie le map</strong>, au niveau de la liste, pas à l’intérieur du composant enfant.</p></div>
+    <figure class="code"><figcaption><span>src/components/LigneJeu.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import type { Jeu } from '../data/jeux'
+
+type LigneJeuProps = {
+  jeu: Jeu
+}
+
+// Pas de key ici : ce composant ne sait pas qu'il est dans une liste
+export function LigneJeu(props: LigneJeuProps) {
+  return &lt;li className="ligne"&gt;{props.jeu.nom}&lt;/li&gt;
+}</code></pre></figure><figure class="code"><figcaption><span>src/components/ListeJeux.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { jeux } from '../data/jeux'
+import { LigneJeu } from './LigneJeu'
+
+export function ListeJeux() {
+  return (
+    &lt;ul&gt;
+      {jeux.map((jeu) =&gt; (
+        &lt;LigneJeu key={jeu.id} jeu={jeu} /&gt;   // ✅ la key est sur ce que renvoie le map
+      ))}
+    &lt;/ul&gt;
+  )
+}</code></pre></figure><figure class="code"><figcaption><span>src/App.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { ListeJeux } from './components/ListeJeux'
+
+export default function App() {
+  return (
+    &lt;main&gt;
+      &lt;ListeJeux /&gt;
+    &lt;/main&gt;
+  )
+}</code></pre></figure><figure class="code mauvais"><figcaption><span>À éviter</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">// ❌ key placée DANS l'enfant : la liste ne la voit pas
+export function LigneJeu(props: LigneJeuProps) {
+  return &lt;li key={props.jeu.id}&gt;{props.jeu.nom}&lt;/li&gt;
+}
+// …et dans le map : &lt;LigneJeu jeu={jeu} /&gt;
+// → console : "Each child in a list should have a unique key prop"</code></pre></figure>
+    <div class="pieges"><h3>Pièges</h3><ul><li>L’index du tableau (<code>map((jeu, i) =&gt; &lt;li key={i}&gt;</code>) comme key pose problème dès que la liste est filtrée, triée ou modifiée : React mélange les éléments.</li><li>Une key doit être unique <strong>parmi les frères</strong>, pas dans toute l’application.</li></ul></div>
+    <nav class="doc" aria-label="Documentation Listes : map et key"><span>Doc officielle</span><a href="https://fr.react.dev/learn/rendering-lists" target="_blank" rel="noopener">Afficher des listes ↗</a><a href="https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Global_Objects/Array/map" target="_blank" rel="noopener">Array.map ↗</a></nav>
+  </div>
+</section>
+<section class="chap" id="evenements">
+  <div class="inner">
+    <h2>Événements : réagir à un clic</h2>
+    <p class="vu"><span>Vu dans</span> Donjon bloc 05, Comptoir (<code>onChoose</code>), Musée <code>RoomCards</code> (<code>onIncrement</code>…)</p>
+    <div class="intro"><p><code>onClick={maFonction}</code> <strong>donne</strong> la fonction à React, qui l’appellera au clic. Pour passer un argument, on enveloppe dans une fonction fléchée : <code>onClick={() =&gt; choisir(jeu.id)}</code>. Un composant enfant peut recevoir une fonction en prop ; par convention elle s’appelle <code>onXxx</code>, et la fonction du parent <code>handleXxx</code>.</p></div>
+    <figure class="code"><figcaption><span>src/components/BoutonJeu.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">type BoutonJeuProps = {
+  nom: string
+  onChoisir: () =&gt; void   // une fonction sans paramètre qui ne renvoie rien
+}
+
+export function BoutonJeu(props: BoutonJeuProps) {
+  return (
+    &lt;button type="button" onClick={props.onChoisir}&gt;
+      {props.nom}
+    &lt;/button&gt;
+  )
+}</code></pre></figure><figure class="code"><figcaption><span>src/App.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { BoutonJeu } from './components/BoutonJeu'
+import { jeux } from './data/jeux'
+
+export default function App() {
+  function handleChoisir(id: string) {
+    console.log('Jeu choisi :', id)
+  }
+
+  return (
+    &lt;main&gt;
+      {jeux.map((jeu) =&gt; (
+        &lt;BoutonJeu key={jeu.id} nom={jeu.nom} onChoisir={() =&gt; handleChoisir(jeu.id)} /&gt;
+      ))}
+    &lt;/main&gt;
+  )
+}</code></pre></figure><table class="stack"><thead><tr><th>Écriture</th><th>Ce qui se passe</th></tr></thead><tbody><tr><td><code>onClick={() =&gt; handleChoisir(jeu.id)}</code></td><td>✅ appelée au clic, avec le bon id</td></tr><tr><td><code>onClick={handleChoisir(jeu.id)}</code></td><td>❌ appelée <strong>pendant l’affichage</strong>, avant tout clic (boucle infinie si elle modifie un state)</td></tr><tr><td><code>onClick={handleChoisir}</code></td><td>⚠️ appelée au clic, mais reçoit l’événement, pas l’id</td></tr></tbody></table>
+    <div class="pieges"><h3>Pièges</h3><ul><li>Dans un <code>&lt;form&gt;</code>, un <code>&lt;button&gt;</code> sans <code>type</code> vaut <code>type="submit"</code> : il envoie le formulaire. Mets <code>type="button"</code> sur les boutons qui ne doivent pas l’envoyer.</li></ul></div>
+    <nav class="doc" aria-label="Documentation Événements : réagir à un clic"><span>Doc officielle</span><a href="https://fr.react.dev/learn/responding-to-events" target="_blank" rel="noopener">Réagir aux événements ↗</a></nav>
+  </div>
+</section>
+<section class="chap" id="state">
+  <div class="inner">
+    <h2>useState : la mémoire d’un composant</h2>
+    <p class="vu"><span>Vu dans</span> Donjon bloc 05, Comptoir <code>App</code> (<code>productSelectedId</code>, <code>mode</code>), Musée (<code>tabActive</code>)</p>
+    <div class="intro"><p>Une variable normale est recréée à chaque affichage : elle oublie tout. <code>useState</code> donne une valeur <strong>mémorisée</strong> et son <strong>setter</strong>. Appeler le setter demande à React de réexécuter le composant avec la nouvelle valeur.</p><p>Ce qui peut se <strong>calculer</strong> à partir du state ne va pas dans un state : on le calcule pendant le rendu (valeur <strong>dérivée</strong>). On mémorise l’id choisi, et on retrouve le jeu avec <code>find</code>.</p></div>
+    <figure class="code"><figcaption><span>src/components/Selecteur.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { useState } from 'react'
+import { jeux } from '../data/jeux'
+
+export function Selecteur() {
+  // &lt;string | undefined&gt; : le state contiendra un texte, ou rien au départ
+  const [idChoisi, setIdChoisi] = useState&lt;string | undefined&gt;(undefined)
+  const [nbClics, setNbClics] = useState(0)
+
+  // Valeur DÉRIVÉE : recalculée à chaque rendu, jamais stockée
+  const jeuChoisi = jeux.find((jeu) =&gt; jeu.id === idChoisi)
+
+  function handleChoisir(id: string) {
+    setIdChoisi(id)
+    setNbClics((ancien) =&gt; ancien + 1)   // dépend de l'ancienne valeur → fonction
+  }
+
+  return (
+    &lt;section&gt;
+      {jeux.map((jeu) =&gt; (
+        &lt;button
+          key={jeu.id}
+          type="button"
+          aria-pressed={jeu.id === idChoisi}
+          onClick={() =&gt; handleChoisir(jeu.id)}
+        &gt;
+          {jeu.nom}
+        &lt;/button&gt;
+      ))}
+      &lt;p&gt;Choix : {jeuChoisi ? jeuChoisi.nom : 'aucun'} ({nbClics} clics)&lt;/p&gt;
+    &lt;/section&gt;
+  )
+}</code></pre></figure><figure class="code"><figcaption><span>src/App.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { Selecteur } from './components/Selecteur'
+
+export default function App() {
+  return (
+    &lt;main&gt;
+      &lt;Selecteur /&gt;
+    &lt;/main&gt;
+  )
+}</code></pre></figure><table class="stack"><thead><tr><th>Écriture</th><th>Quand l’utiliser</th></tr></thead><tbody><tr><td><code>setNb(5)</code></td><td>Nouvelle valeur qui ne dépend pas de l’ancienne</td></tr><tr><td><code>setNb((ancien) =&gt; ancien + 1)</code></td><td>Nouvelle valeur calculée à partir de l’ancienne</td></tr><tr><td><code>useState(charger)</code></td><td>Valeur de départ coûteuse : React appelle <code>charger</code> une seule fois (voir useEffect)</td></tr></tbody></table>
+    <div class="pieges"><h3>Pièges</h3><ul><li>Juste après <code>setIdChoisi('catan')</code>, <code>idChoisi</code> vaut encore l’ancienne valeur : la nouvelle n’existe qu’au rendu suivant.</li><li>Garder l’id <strong>et</strong> l’objet choisi dans deux states, c’est deux vérités qui peuvent diverger. Garde l’id, dérive l’objet.</li><li>Les hooks (<code>useState</code>, <code>useEffect</code>…) s’appellent en haut du composant, jamais dans un <code>if</code> ou une boucle.</li></ul></div>
+    <nav class="doc" aria-label="Documentation useState : la mémoire d’un composant"><span>Doc officielle</span><a href="https://fr.react.dev/learn/state-a-components-memory" target="_blank" rel="noopener">Le state, mémoire d’un composant ↗</a><a href="https://fr.react.dev/reference/react/useState" target="_blank" rel="noopener">useState (référence) ↗</a><a href="https://fr.react.dev/learn/choosing-the-state-structure" target="_blank" rel="noopener">Bien structurer son state ↗</a><a href="https://fr.react.dev/learn/queueing-a-series-of-state-updates" target="_blank" rel="noopener">Mises à jour en série ↗</a></nav>
+  </div>
+</section>
+<section class="chap" id="immutabilite">
+  <div class="inner">
+    <h2>Modifier un tableau ou un objet du state</h2>
+    <p class="vu"><span>Vu dans</span> Musée <code>modifierEntrees</code>, Matériel (ajout, statut, suppression), Donjon bloc 12, Bon à tirer (<code>changeStatus</code>, ajout en tête)</p>
+    <div class="intro"><p>Règle d’or : on ne modifie <strong>jamais</strong> le tableau ou l’objet qui est dans le state. On en fabrique un <strong>nouveau</strong> et on le donne au setter. Si tu modifies l’ancien (<code>push</code>, <code>sort</code>, <code>jeu.nom = …</code>), React compare, voit le même tableau, et n’affiche rien de neuf.</p></div>
+    <table class="stack"><thead><tr><th>Je veux…</th><th>J’écris</th></tr></thead><tbody><tr><td>Ajouter</td><td><code>[...liste, nouveau]</code></td></tr><tr><td>Supprimer</td><td><code>liste.filter((x) =&gt; x.id !== id)</code></td></tr><tr><td>Modifier un élément</td><td><code>liste.map((x) =&gt; x.id === id ? { ...x, champ: valeur } : x)</code></td></tr><tr><td>Ajouter en tête</td><td><code>[nouveau, ...liste]</code></td></tr><tr><td>Trier</td><td><code>[...liste].sort(…)</code> — copie d’abord, <code>sort</code> modifie sur place</td></tr><tr><td>Nouveau numéro</td><td><code>Math.max(...liste.map((x) =&gt; x.id)) + 1</code> — sur un tableau vide, <code>Math.max()</code> vaut <code>-Infinity</code> : prévois une valeur de départ</td></tr></tbody></table><figure class="code"><figcaption><span>src/components/Inventaire.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { useState } from 'react'
+// "jeux as jeuxDeDepart" : on renomme l'import pour garder "jeux" pour le state
+import { jeux as jeuxDeDepart, type Jeu } from '../data/jeux'
+
+export function Inventaire() {
+  const [jeux, setJeux] = useState&lt;Jeu[]&gt;(jeuxDeDepart)
+
+  function ajouter() {
+    const nouveau: Jeu = {
+      id: 'uno-' + Date.now(), nom: 'Uno', categorie: 'ambiance', joueursMax: 10, disponible: true,
+    }
+    setJeux((avant) =&gt; [...avant, nouveau])
+  }
+
+  function supprimer(id: string) {
+    setJeux((avant) =&gt; avant.filter((jeu) =&gt; jeu.id !== id))
+  }
+
+  function basculerDispo(id: string) {
+    setJeux((avant) =&gt;
+      avant.map((jeu) =&gt; (jeu.id === id ? { ...jeu, disponible: !jeu.disponible } : jeu)),
+    )
+  }
+
+  return (
+    &lt;section&gt;
+      &lt;button type="button" onClick={ajouter}&gt;Ajouter Uno&lt;/button&gt;
+      &lt;ul&gt;
+        {jeux.map((jeu) =&gt; (
+          &lt;li key={jeu.id}&gt;
+            {jeu.nom} — {jeu.disponible ? 'disponible' : 'emprunté'}
+            &lt;button type="button" onClick={() =&gt; basculerDispo(jeu.id)}&gt;Changer&lt;/button&gt;
+            &lt;button type="button" onClick={() =&gt; supprimer(jeu.id)}&gt;Supprimer&lt;/button&gt;
+          &lt;/li&gt;
+        ))}
+      &lt;/ul&gt;
+    &lt;/section&gt;
+  )
+}</code></pre></figure><figure class="code"><figcaption><span>src/App.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { Inventaire } from './components/Inventaire'
+
+export default function App() {
+  return (
+    &lt;main&gt;
+      &lt;Inventaire /&gt;
+    &lt;/main&gt;
+  )
+}</code></pre></figure>
+    <div class="pieges"><h3>Pièges</h3><ul><li><code>jeux.push(x); setJeux(jeux)</code> : même tableau → aucun nouvel affichage.</li><li><code>{ ...jeu }</code> copie les champs du premier niveau seulement. Suffisant pour des textes et des nombres ; un tableau à l’intérieur resterait partagé.</li></ul></div>
+    <nav class="doc" aria-label="Documentation Modifier un tableau ou un objet du state"><span>Doc officielle</span><a href="https://fr.react.dev/learn/updating-arrays-in-state" target="_blank" rel="noopener">Mettre à jour un tableau ↗</a><a href="https://fr.react.dev/learn/updating-objects-in-state" target="_blank" rel="noopener">Mettre à jour un objet ↗</a><a href="https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Operators/Spread_syntax" target="_blank" rel="noopener">Syntaxe de décomposition (...) ↗</a></nav>
+  </div>
+</section>
+<section class="chap" id="formulaires">
+  <div class="inner">
+    <h2>Formulaires contrôlés</h2>
+    <p class="vu"><span>Vu dans</span> Donjon blocs 09-10 (brouillon / publié), Matériel <code>AddNewRequest</code>, case à cocher et liste de tri, Bon à tirer <code>ProofForm</code></p>
+    <div class="intro"><p>Un champ est <strong>contrôlé</strong> quand React fournit sa valeur (<code>value={brouillon}</code>) et la met à jour à chaque frappe (<code>onChange</code>). Le texte tapé est un <strong>brouillon</strong> ; il ne devient « officiel » qu’à l’envoi du formulaire.</p><p>À l’envoi : <code>onSubmit</code> sur le <code>&lt;form&gt;</code>, <code>event.preventDefault()</code> en première ligne (sinon le navigateur recharge la page), puis on nettoie, on vérifie, et on enregistre ou on affiche une erreur.</p></div>
+    <figure class="code"><figcaption><span>src/components/FormulaireJeu.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { useState } from 'react'
+import type { ChangeEvent, SubmitEvent } from 'react'
+
+type FormulaireJeuProps = {
+  onAjouter: (nom: string, cooperatif: boolean) =&gt; void
+}
+
+export function FormulaireJeu(props: FormulaireJeuProps) {
+  const [brouillon, setBrouillon] = useState('')
+  const [cooperatif, setCooperatif] = useState(false)
+  const [erreur, setErreur] = useState('')
+
+  function handleChange(event: ChangeEvent&lt;HTMLInputElement&gt;) {
+    setBrouillon(event.currentTarget.value)   // tout le texte du champ
+    setErreur('')                              // on efface l'erreur dès qu'on retape
+  }
+
+  function handleSubmit(event: SubmitEvent&lt;HTMLFormElement&gt;) {
+    event.preventDefault()
+    const nom = brouillon.trim()               // 1. nettoyer
+    if (nom.length &lt; 2 || nom.length &gt; 40) {   // 2. vérifier
+      setErreur('Saisissez entre 2 et 40 caractères.')
+      return
+    }
+    props.onAjouter(nom, cooperatif)           // 3. enregistrer
+    setBrouillon('')                           // 4. vider le champ
+  }
+
+  return (
+    &lt;form onSubmit={handleSubmit}&gt;
+      {/* htmlFor = id du champ : cliquer sur le libellé place le curseur dedans */}
+      &lt;label htmlFor="nom-jeu"&gt;Nom du jeu&lt;/label&gt;
+      &lt;input
+        id="nom-jeu"
+        type="text"
+        value={brouillon}
+        onChange={handleChange}
+        aria-invalid={erreur !== ''}
+      /&gt;
+      {erreur !== '' &amp;&amp; &lt;p className="erreur"&gt;{erreur}&lt;/p&gt;}
+
+      &lt;label&gt;
+        &lt;input
+          type="checkbox"
+          checked={cooperatif}
+          onChange={(event) =&gt; setCooperatif(event.target.checked)}
+        /&gt;
+        Jeu coopératif
+      &lt;/label&gt;
+
+      &lt;p&gt;Aperçu : {brouillon}&lt;/p&gt;
+      &lt;button type="submit"&gt;Ajouter&lt;/button&gt;
+    &lt;/form&gt;
+  )
+}</code></pre></figure><figure class="code"><figcaption><span>src/App.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { FormulaireJeu } from './components/FormulaireJeu'
+
+export default function App() {
+  function handleAjouter(nom: string, cooperatif: boolean) {
+    console.log('Nouveau jeu :', nom, cooperatif ? '(coopératif)' : '')
+  }
+
+  return (
+    &lt;main&gt;
+      &lt;FormulaireJeu onAjouter={handleAjouter} /&gt;
+    &lt;/main&gt;
+  )
+}</code></pre></figure>
+    <div class="pieges"><h3>Pièges</h3><ul><li><code>value</code> sans <code>onChange</code> : le champ est bloqué, impossible de taper.</li><li><code>onChange</code> sans <code>value</code> : tu lis bien la saisie, mais tu ne peux pas <strong>vider</strong> le champ après l’ajout (<code>setBrouillon('')</code> n’a aucun effet visible).</li><li>Case à cocher : on lit <code>checked</code>, pas <code>value</code>. Le type <code>FormEvent</code> est l’ancien nom : avec React 19, on écrit <code>SubmitEvent</code> comme dans ton bloc 9.</li><li>Avec <code>&lt;form onSubmit&gt;</code>, la touche Entrée dans le champ envoie aussi le formulaire : pas besoin de gérer le clavier toi-même.</li></ul></div>
+    <nav class="doc" aria-label="Documentation Formulaires contrôlés"><span>Doc officielle</span><a href="https://fr.react.dev/reference/react-dom/components/input" target="_blank" rel="noopener">Le composant input ↗</a><a href="https://fr.react.dev/reference/react-dom/components/form" target="_blank" rel="noopener">Le composant form ↗</a><a href="https://fr.react.dev/learn/reacting-to-input-with-state" target="_blank" rel="noopener">Réagir à la saisie avec le state ↗</a></nav>
+  </div>
+</section>
+<section class="chap" id="filtrer">
+  <div class="inner">
+    <h2>Rechercher, filtrer, trier</h2>
+    <p class="vu"><span>Vu dans</span> Musée (recherche de salle), Matériel (« En attente uniquement », ordre d’affichage), Donjon blocs 11 et 15, Bon à tirer (titre + statut)</p>
+    <div class="intro"><p>Le state garde la <strong>source</strong> et les <strong>critères</strong> (texte, case, ordre). La liste affichée est <strong>calculée</strong> à chaque rendu à partir des deux. On ne remplace jamais la source par le résultat filtré : sinon les éléments masqués sont perdus pour de bon.</p></div>
+    <figure class="code"><figcaption><span>src/components/Catalogue.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { useState } from 'react'
+import { jeux } from '../data/jeux'
+
+type Ordre = 'az' | 'za'
+
+export function Catalogue() {
+  const [recherche, setRecherche] = useState('')
+  const [dispoSeulement, setDispoSeulement] = useState(false)
+  const [ordre, setOrdre] = useState&lt;Ordre&gt;('az')
+
+  // 1. Préparer le texte : sans espaces autour, en minuscules
+  const texte = recherche.trim().toLowerCase()
+
+  // 2. Filtrer : filter renvoie un NOUVEAU tableau
+  const filtres = jeux.filter((jeu) =&gt; {
+    const nomOk = jeu.nom.toLowerCase().includes(texte)
+    const dispoOk = !dispoSeulement || jeu.disponible
+    return nomOk &amp;&amp; dispoOk
+  })
+
+  // 3. Trier une copie (réflexe : jamais sort sur la source)
+  const visibles = [...filtres].sort((a, b) =&gt;
+    ordre === 'az' ? a.nom.localeCompare(b.nom) : b.nom.localeCompare(a.nom),
+  )
+
+  // Compter = filtrer puis prendre la longueur
+  const nbDispo = jeux.filter((jeu) =&gt; jeu.disponible).length
+
+  return (
+    &lt;section&gt;
+      &lt;label htmlFor="recherche"&gt;Rechercher&lt;/label&gt;
+      &lt;input
+        id="recherche"
+        type="search"
+        value={recherche}
+        onChange={(event) =&gt; setRecherche(event.target.value)}
+      /&gt;
+
+      &lt;label&gt;
+        &lt;input
+          type="checkbox"
+          checked={dispoSeulement}
+          onChange={(event) =&gt; setDispoSeulement(event.target.checked)}
+        /&gt;
+        Disponibles uniquement ({nbDispo})
+      &lt;/label&gt;
+
+      &lt;label htmlFor="ordre"&gt;Ordre&lt;/label&gt;
+      &lt;select id="ordre" value={ordre} onChange={(event) =&gt; setOrdre(event.target.value as Ordre)}&gt;
+        &lt;option value="az"&gt;A → Z&lt;/option&gt;
+        &lt;option value="za"&gt;Z → A&lt;/option&gt;
+      &lt;/select&gt;
+
+      {visibles.length === 0 &amp;&amp; &lt;p&gt;Aucun jeu ne correspond.&lt;/p&gt;}
+      &lt;ul&gt;
+        {visibles.map((jeu) =&gt; (
+          &lt;li key={jeu.id}&gt;{jeu.nom}&lt;/li&gt;
+        ))}
+      &lt;/ul&gt;
+    &lt;/section&gt;
+  )
+}</code></pre></figure><figure class="code"><figcaption><span>src/App.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { Catalogue } from './components/Catalogue'
+
+export default function App() {
+  return (
+    &lt;main&gt;
+      &lt;Catalogue /&gt;
+    &lt;/main&gt;
+  )
+}</code></pre></figure>
+    <div class="pieges"><h3>Pièges</h3><ul><li>Accolades sans <code>return</code> : <code>jeux.filter((jeu) =&gt; { jeu.nom.includes(texte) })</code> renvoie <code>undefined</code> pour chaque jeu, donc la liste est <strong>toujours vide</strong>. Enlève les accolades, ou écris <code>return</code>.</li><li>Renvoyer l’élément au lieu d’un vrai / faux (<code>return jeu</code>) : un objet compte comme vrai, donc <strong>rien n’est filtré</strong>. Le test doit renvoyer un booléen (<code>nomOk &amp;&amp; dispoOk</code>).</li><li>Trier ou filtrer <strong>dans le state</strong> (<code>setJeux(jeux.filter(…))</code>) : le filtre devient définitif et le choix « ordre d’origine » n’existe plus.</li><li><code>event.target.value</code> d’un <code>&lt;select&gt;</code> est un simple <code>string</code> : <code>as Ordre</code> dit à TypeScript qu’il ne peut valoir que les valeurs des <code>&lt;option&gt;</code>.</li></ul></div>
+    <nav class="doc" aria-label="Documentation Rechercher, filtrer, trier"><span>Doc officielle</span><a href="https://fr.react.dev/learn/rendering-lists#filtering-arrays-of-items" target="_blank" rel="noopener">Filtrer une liste ↗</a><a href="https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Global_Objects/Array/filter" target="_blank" rel="noopener">Array.filter ↗</a><a href="https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Global_Objects/Array/sort" target="_blank" rel="noopener">Array.sort ↗</a><a href="https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Global_Objects/String/localeCompare" target="_blank" rel="noopener">localeCompare ↗</a></nav>
+  </div>
+</section>
+<section class="chap" id="remonter">
+  <div class="inner">
+    <h2>Partager un état : le remonter dans le parent</h2>
+    <p class="vu"><span>Vu dans</span> Comptoir (<code>App</code> → <code>ProductCatalog</code> + <code>OrderSummary</code>), Donjon bloc 13, Bon à tirer (<code>App</code> → <code>RegisterPage</code> → <code>ProofCard</code>)</p>
+    <div class="intro"><p>Quand deux composants <strong>frères</strong> ont besoin de la même information, elle monte dans leur <strong>parent commun</strong>. Le parent garde le state et transmet deux choses : la <strong>valeur</strong> (pour afficher) et une <strong>fonction</strong> (pour la changer). Les données descendent, les événements remontent.</p></div>
+    <div class="flux" role="img" aria-label="App garde idChoisi, le transmet à ListeChoix et Recap ; les clics remontent par onChoisir et onEffacer">
+  <div class="noeud parent"><b>App</b><small>state : idChoisi</small></div>
+  <div class="branches">
+    <div class="branche"><span class="bas">↓ idChoisi, onChoisir</span><div class="noeud"><b>ListeChoix</b><small class="haut">clic → onChoisir('catan') ↑</small></div></div>
+    <div class="branche"><span class="bas">↓ jeu, onEffacer</span><div class="noeud"><b>Recap</b><small class="haut">clic → onEffacer() ↑</small></div></div>
+  </div>
+</div><figure class="code"><figcaption><span>src/components/ListeChoix.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { jeux } from '../data/jeux'
+
+type ListeChoixProps = {
+  idChoisi: string | undefined
+  onChoisir: (id: string) =&gt; void
+}
+
+export function ListeChoix(props: ListeChoixProps) {
+  return (
+    &lt;ul&gt;
+      {jeux.map((jeu) =&gt; (
+        &lt;li key={jeu.id}&gt;
+          &lt;button
+            type="button"
+            aria-pressed={jeu.id === props.idChoisi}
+            onClick={() =&gt; props.onChoisir(jeu.id)}
+          &gt;
+            {jeu.nom}
+          &lt;/button&gt;
+        &lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  )
+}</code></pre></figure><figure class="code"><figcaption><span>src/components/Recap.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import type { Jeu } from '../data/jeux'
+
+type RecapProps = {
+  jeu: Jeu | undefined
+  onEffacer: () =&gt; void
+}
+
+export function Recap(props: RecapProps) {
+  if (props.jeu === undefined) {
+    return &lt;p&gt;Choisissez un jeu.&lt;/p&gt;
+  }
+  return (
+    &lt;aside&gt;
+      &lt;p&gt;Vous empruntez : {props.jeu.nom}&lt;/p&gt;
+      &lt;button type="button" onClick={props.onEffacer}&gt;Effacer le choix&lt;/button&gt;
+    &lt;/aside&gt;
+  )
+}</code></pre></figure><figure class="code"><figcaption><span>src/App.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { useState } from 'react'
+import { jeux } from './data/jeux'
+import { ListeChoix } from './components/ListeChoix'
+import { Recap } from './components/Recap'
+
+export default function App() {
+  // Le parent commun garde l'état
+  const [idChoisi, setIdChoisi] = useState&lt;string | undefined&gt;(undefined)
+  const jeuChoisi = jeux.find((jeu) =&gt; jeu.id === idChoisi)
+
+  return (
+    &lt;main&gt;
+      &lt;ListeChoix idChoisi={idChoisi} onChoisir={setIdChoisi} /&gt;
+      &lt;Recap jeu={jeuChoisi} onEffacer={() =&gt; setIdChoisi(undefined)} /&gt;
+    &lt;/main&gt;
+  )
+}</code></pre></figure><h3 id="remonter-relais">Relayer une fonction sur trois niveaux</h3><p>Quand la carte est dans une page, elle-même dans <code>App</code>, la fonction descend de deux crans. Chaque composant a un seul rôle :</p><table class="stack"><thead><tr><th>Composant</th><th>Son rôle</th><th>Ce qu’il écrit</th></tr></thead><tbody><tr><td><code>App</code></td><td><strong>possède</strong> la fonction, parce qu’il possède le state</td><td><code>function basculerDispo(id: string) { … }</code> puis <code>&lt;ListePage onBasculer={basculerDispo} /&gt;</code></td></tr><tr><td><code>ListePage</code></td><td><strong>relaie</strong>, sans l’appeler</td><td><code>&lt;CarteJeu jeu={jeu} onBasculer={props.onBasculer} /&gt;</code></td></tr><tr><td><code>CarteJeu</code></td><td><strong>appelle</strong> au clic, avec son identifiant</td><td><code>onClick={() =&gt; props.onBasculer(props.jeu.id)}</code></td></tr></tbody></table><p>Le type de la prop est le même aux deux étages : <code>onBasculer: (id: string) =&gt; void</code>.</p>
+    <div class="pieges"><h3>Pièges</h3><ul><li>Un <code>useState</code> dans chaque frère : deux mémoires séparées qui ne se parlent pas. Le récapitulatif ne verra jamais le clic de la liste.</li><li>Garde le state <strong>le plus bas possible</strong> : seulement dans le parent qui en a vraiment besoin pour ses enfants.</li><li>Le nom avant le <code>=</code> doit être celui du type de props de l’enfant : si <code>ListePage</code> attend <code>onBasculer</code>, écrire <code>&lt;ListePage basculerDispo={…} /&gt;</code> ne transmet rien (et TypeScript le signale).</li><li>Relayer <strong>sans parenthèses</strong> : <code>onBasculer={props.onBasculer}</code>. Avec <code>onBasculer={props.onBasculer(jeu.id)}</code>, la fonction est <strong>appelée pendant l’affichage</strong> au lieu d’être transmise.</li></ul></div>
+    <nav class="doc" aria-label="Documentation Partager un état : le remonter dans le parent"><span>Doc officielle</span><a href="https://fr.react.dev/learn/sharing-state-between-components" target="_blank" rel="noopener">Partager un état ↗</a><a href="https://fr.react.dev/learn/thinking-in-react" target="_blank" rel="noopener">Penser en React ↗</a></nav>
+  </div>
+</section>
+<section class="chap" id="effet">
+  <div class="inner">
+    <h2>useEffect et localStorage</h2>
+    <p class="vu"><span>Vu dans</span> Matériel (<code>storage.ts</code>, sauvegarde des demandes), Bon à tirer (<code>loadProofs</code> / <code>saveProofs</code>)</p>
+    <div class="intro"><p><code>useEffect</code> sert à <strong>synchroniser</strong> React avec quelque chose d’extérieur : le <code>localStorage</code>, le titre de l’onglet, un minuteur, une API. Il s’exécute <strong>après</strong> l’affichage. Son tableau de dépendances dit quand le relancer.</p><p>Le <code>localStorage</code> ne stocke que du <strong>texte</strong> : <code>JSON.stringify</code> pour écrire, <code>JSON.parse</code> pour relire, le tout dans un <code>try / catch</code> (stockage plein, texte illisible).</p></div>
+    <table class="stack"><thead><tr><th>Dépendances</th><th>L’effet se relance…</th></tr></thead><tbody><tr><td><code>useEffect(f, [jeux])</code></td><td>après le 1er affichage, puis chaque fois que <code>jeux</code> change</td></tr><tr><td><code>useEffect(f, [])</code></td><td>une seule fois, après le 1er affichage</td></tr><tr><td><code>useEffect(f)</code></td><td>après <strong>chaque</strong> affichage (rarement ce qu’on veut)</td></tr></tbody></table><figure class="code"><figcaption><span>src/data/stockage.ts</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { jeux as jeuxDeDepart, type Jeu } from './jeux'
+
+const CLE = 'ludotheque-jeux-v1'
+
+export function chargerJeux(): Jeu[] {
+  try {
+    const texte = localStorage.getItem(CLE)   // string, ou null si rien d'enregistré
+    if (texte === null) return jeuxDeDepart
+    return JSON.parse(texte) as Jeu[]         // texte → tableau
+  } catch {
+    return jeuxDeDepart                       // texte illisible
+  }
+}
+
+export function sauverJeux(liste: Jeu[]): void {
+  try {
+    localStorage.setItem(CLE, JSON.stringify(liste))   // tableau → texte
+  } catch {
+    // stockage plein ou bloqué : on garde l'appli utilisable
+  }
+}</code></pre></figure><figure class="code"><figcaption><span>src/App.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { useEffect, useState } from 'react'
+import { chargerJeux, sauverJeux } from './data/stockage'
+
+export default function App() {
+  // chargerJeux SANS parenthèses : React l'appelle une seule fois, au 1er rendu
+  const [jeux, setJeux] = useState(chargerJeux)
+
+  // Après chaque changement de jeux → écrire dans le localStorage
+  useEffect(() =&gt; {
+    sauverJeux(jeux)
+  }, [jeux])
+
+  // Autre exemple de synchronisation : le titre de l'onglet
+  useEffect(() =&gt; {
+    document.title = jeux.length + ' jeux — Ludothèque'
+  }, [jeux.length])
+
+  return (
+    &lt;main&gt;
+      &lt;p&gt;{jeux.length} jeux enregistrés&lt;/p&gt;
+      &lt;button type="button" onClick={() =&gt; setJeux([])}&gt;Tout vider&lt;/button&gt;
+    &lt;/main&gt;
+  )
+}</code></pre></figure>
+    <div class="pieges"><h3>Pièges</h3><ul><li>Un setter est une fonction comme une autre : on peut le donner en paramètre. Dans Bon à tirer, <code>saveProofs(proofs, setCanSave)</code> écrit le registre puis appelle lui-même <code>setCanSave(true)</code> ou <code>setCanSave(false)</code>.</li><li><code>as Jeu[]</code> fait confiance au texte stocké. Ta fonction <code>isRequest</code> du TP Matériel, qui vérifie chaque champ, est plus sûre.</li><li>Un effet pour calculer une liste filtrée ou un total est inutile : calcule-le directement pendant le rendu.</li><li>Un setter appelé dans un effet sans tableau de dépendances → boucle infinie.</li><li>En développement, StrictMode lance chaque effet deux fois au démarrage : c’est voulu.</li></ul></div>
+    <nav class="doc" aria-label="Documentation useEffect et localStorage"><span>Doc officielle</span><a href="https://fr.react.dev/learn/synchronizing-with-effects" target="_blank" rel="noopener">Synchroniser avec des effets ↗</a><a href="https://fr.react.dev/learn/you-might-not-need-an-effect" target="_blank" rel="noopener">Vous n’avez pas forcément besoin d’un effet ↗</a><a href="https://developer.mozilla.org/fr/docs/Web/API/Window/localStorage" target="_blank" rel="noopener">localStorage (MDN) ↗</a></nav>
+  </div>
+</section>
+<section class="chap" id="router">
+  <div class="inner">
+    <h2>React Router : plusieurs pages</h2>
+    <p class="vu"><span>Vu dans</span> Cinéclub, Bon à tirer (fiche <code>/epreuves/:id</code>)</p>
+    <div class="intro"><p>Ton appli reste <strong>une seule page HTML</strong>. Le routeur lit l’URL et choisit quel composant afficher, sans recharger le navigateur : le state est conservé et la navigation est instantanée. Le Cinéclub utilise React Router 7 en mode « déclaratif » (des composants <code>&lt;Routes&gt;</code> / <code>&lt;Route&gt;</code>).</p><p>En versions 7 et 8 (Bon à tirer a installé la 8), tout s’importe depuis <code>react-router</code>, avec les mêmes composants. Les tutos qui écrivent <code>react-router-dom</code> datent de la version 6.</p></div>
+    <figure class="code"><figcaption><span>Terminal</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-bash">npm install react-router</code></pre></figure><h3 id="r-browser">BrowserRouter : brancher le routeur</h3><p><code>BrowserRouter</code> entoure toute l’application, une seule fois, dans <code>main.tsx</code>. Sans lui, <code>Routes</code>, <code>Link</code> et <code>useParams</code> plantent.</p><figure class="code"><figcaption><span>src/main.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter } from 'react-router'
+import App from './App'
+
+createRoot(document.getElementById('root')!).render(
+  &lt;StrictMode&gt;
+    &lt;BrowserRouter&gt;
+      &lt;App /&gt;
+    &lt;/BrowserRouter&gt;
+  &lt;/StrictMode&gt;,
+)</code></pre></figure><h3 id="r-routes">Routes et Route : associer une URL à une page</h3><p><code>&lt;Routes&gt;</code> regarde l’URL et affiche <strong>la</strong> <code>&lt;Route&gt;</code> qui correspond le mieux, peu importe l’ordre d’écriture. Ce qui est placé <strong>hors</strong> de <code>&lt;Routes&gt;</code> (l’en-tête) s’affiche sur toutes les pages.</p><figure class="code"><figcaption><span>src/App.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { Routes, Route } from 'react-router'
+import { Entete } from './components/Entete'
+import { AccueilPage } from './pages/AccueilPage'
+import { JeuxPage } from './pages/JeuxPage'
+import { JeuPage } from './pages/JeuPage'
+import { SoireesLayout } from './pages/SoireesLayout'
+import { SoireeVendredi } from './pages/SoireeVendredi'
+import { SoireeSamedi } from './pages/SoireeSamedi'
+import { IntrouvablePage } from './pages/IntrouvablePage'
+
+export default function App() {
+  return (
+    &lt;&gt;
+      &lt;Entete /&gt;
+      &lt;main&gt;
+        &lt;Routes&gt;
+          &lt;Route path="/" element={&lt;AccueilPage /&gt;} /&gt;
+          &lt;Route path="/jeux" element={&lt;JeuxPage /&gt;} /&gt;
+          &lt;Route path="/jeux/:id" element={&lt;JeuPage /&gt;} /&gt;
+
+          {/* Route parente : ses enfants s'affichent dans son &lt;Outlet /&gt; */}
+          &lt;Route path="/soirees" element={&lt;SoireesLayout /&gt;}&gt;
+            &lt;Route index element={&lt;SoireeVendredi /&gt;} /&gt;        {/* /soirees */}
+            &lt;Route path="samedi" element={&lt;SoireeSamedi /&gt;} /&gt;  {/* /soirees/samedi */}
+          &lt;/Route&gt;
+
+          {/* * = toute URL qu'aucune autre route ne reconnaît */}
+          &lt;Route path="*" element={&lt;IntrouvablePage /&gt;} /&gt;
+        &lt;/Routes&gt;
+      &lt;/main&gt;
+    &lt;/&gt;
+  )
+}</code></pre></figure><table class="stack"><thead><tr><th>URL tapée</th><th>Route qui correspond</th><th>Ce qui s’affiche</th></tr></thead><tbody><tr><td><code>/</code></td><td><code>path="/"</code></td><td>AccueilPage</td></tr><tr><td><code>/jeux/catan</code></td><td><code>path="/jeux/:id"</code></td><td>JeuPage, avec <code>id = "catan"</code></td></tr><tr><td><code>/jeux/xyz</code></td><td><code>path="/jeux/:id"</code></td><td>JeuPage, avec <code>id = "xyz"</code> → <code>find</code> renvoie <code>undefined</code> → « Jeu introuvable »</td></tr><tr><td><code>/soirees</code></td><td><code>path="/soirees"</code> + <code>index</code></td><td>SoireesLayout, et SoireeVendredi dans son <code>&lt;Outlet /&gt;</code></td></tr><tr><td><code>/soirees/samedi</code></td><td><code>path="/soirees"</code> + <code>path="samedi"</code></td><td>SoireesLayout, et SoireeSamedi dans son <code>&lt;Outlet /&gt;</code></td></tr><tr><td><code>/bonjour</code></td><td><code>path="*"</code></td><td>IntrouvablePage</td></tr></tbody></table><h3 id="r-link">Link : naviguer sans recharger</h3><p><code>&lt;Link to="/jeux"&gt;</code> remplace <code>&lt;a href="/jeux"&gt;</code>. Un <code>&lt;a&gt;</code> recharge toute l’appli (state perdu) ; <code>Link</code> change seulement l’URL et React Router affiche la bonne page. Pour un lien qui dépend d’une donnée, construis le texte avec une template string.</p><figure class="code"><figcaption><span>src/pages/AccueilPage.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { Link } from 'react-router'
+
+export function AccueilPage() {
+  return (
+    &lt;section&gt;
+      &lt;h1&gt;Ludothèque&lt;/h1&gt;
+      &lt;Link to="/jeux" className="bouton"&gt;Voir les jeux&lt;/Link&gt;
+    &lt;/section&gt;
+  )
+}</code></pre></figure><figure class="code"><figcaption><span>src/pages/JeuxPage.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { Link } from 'react-router'
+import { jeux } from '../data/jeux'
+
+export function JeuxPage() {
+  return (
+    &lt;section&gt;
+      &lt;h1&gt;Nos jeux&lt;/h1&gt;
+      &lt;ul&gt;
+        {jeux.map((jeu) =&gt; (
+          &lt;li key={jeu.id}&gt;
+            {/* `/jeux/${jeu.id}` donne "/jeux/catan", "/jeux/dixit"… */}
+            &lt;Link to={`/jeux/${jeu.id}`}&gt;{jeu.nom}&lt;/Link&gt;
+          &lt;/li&gt;
+        ))}
+      &lt;/ul&gt;
+    &lt;/section&gt;
+  )
+}</code></pre></figure><h3 id="r-params">Paramètre d’URL : :id et useParams</h3><p>Dans <code>path="/jeux/:id"</code>, les deux-points créent un <strong>segment dynamique</strong> : il accepte n’importe quel texte. <code>useParams()</code> le récupère sous le <strong>même nom</strong>. Sa valeur est <code>string | undefined</code>, et elle peut ne correspondre à aucune donnée : il faut donc chercher, puis tester.</p><figure class="code"><figcaption><span>src/pages/JeuPage.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { Link, useParams } from 'react-router'
+import { jeux } from '../data/jeux'
+
+export function JeuPage() {
+  // "id" doit être écrit comme ":id" dans &lt;Route path="/jeux/:id"&gt;
+  const { id } = useParams()                    // id : string | undefined
+  const jeu = jeux.find((j) =&gt; j.id === id)
+
+  if (jeu === undefined) {
+    return (
+      &lt;section&gt;
+        &lt;h1&gt;Jeu introuvable&lt;/h1&gt;
+        &lt;p&gt;Aucun jeu ne correspond à « {id} ».&lt;/p&gt;
+        &lt;Link to="/jeux"&gt;Retour aux jeux&lt;/Link&gt;
+      &lt;/section&gt;
+    )
+  }
+
+  return (
+    &lt;section&gt;
+      &lt;h1&gt;{jeu.nom}&lt;/h1&gt;
+      &lt;p&gt;Jusqu'à {jeu.joueursMax} joueurs&lt;/p&gt;
+      &lt;Link to="/jeux"&gt;Retour aux jeux&lt;/Link&gt;
+    &lt;/section&gt;
+  )
+}</code></pre></figure><p><strong>Identifiant numérique</strong> : si ton <code>id</code> est un nombre (Bon à tirer : <code>id: 101</code>), <code>useParams</code> te donne quand même du <strong>texte</strong> (<code>"101"</code>). Or <code>"101" === 101</code> est faux, donc la fiche serait toujours introuvable. Convertis avant de comparer : <code>liste.find((x) =&gt; x.id === Number(id))</code>.</p><p>Outils JavaScript utiles autour d’un paramètre : <code>findIndex</code> donne la <strong>position</strong> d’un élément (−1 s’il n’existe pas) ; <code>(position + 1) % liste.length</code> donne la position suivante en revenant au début après le dernier ; <code>liste.filter((x) =&gt; x.categorie === categorie)</code> garde les éléments d’une catégorie lue dans l’URL ; <code>liste.slice(0, 2)</code> garde les deux premiers.</p><h3 id="r-404">Deux sortes de « introuvable »</h3><p><code>/jeux/xyz</code> <strong>correspond</strong> à la route <code>/jeux/:id</code> : c’est <code>JeuPage</code> qui doit gérer l’absence de jeu (ci-dessus). <code>/bonjour</code> ne correspond à <strong>aucune</strong> route : c’est la route <code>path="*"</code> qui s’affiche.</p><figure class="code"><figcaption><span>src/pages/IntrouvablePage.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { Link } from 'react-router'
+
+export function IntrouvablePage() {
+  return (
+    &lt;section&gt;
+      &lt;h1&gt;Page introuvable&lt;/h1&gt;
+      &lt;p&gt;Cette adresse ne correspond à aucune page.&lt;/p&gt;
+      &lt;Link to="/"&gt;Retour à l'accueil&lt;/Link&gt;
+    &lt;/section&gt;
+  )
+}</code></pre></figure><h3 id="r-outlet">Routes imbriquées : Outlet et index</h3><p>Une route parente affiche la partie <strong>commune</strong> (titre, sous-menu) et réserve une place avec <code>&lt;Outlet /&gt;</code>. La route enfant qui correspond à l’URL vient s’y afficher. La route <code>index</code> est l’enfant par défaut, affiché à l’adresse exacte du parent. Le chemin d’un enfant s’écrit <strong>sans</strong> <code>/</code> au début : il se colle à celui du parent (<code>samedi</code> → <code>/soirees/samedi</code>).</p><figure class="code"><figcaption><span>src/pages/SoireesLayout.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { NavLink, Outlet } from 'react-router'
+
+export function SoireesLayout() {
+  return (
+    &lt;section&gt;
+      &lt;h1&gt;Soirées jeux&lt;/h1&gt;
+      &lt;nav aria-label="Soirées"&gt;
+        {/* end : actif seulement sur /soirees exactement */}
+        &lt;NavLink to="/soirees" end&gt;Vendredi&lt;/NavLink&gt;
+        &lt;NavLink to="/soirees/samedi"&gt;Samedi&lt;/NavLink&gt;
+      &lt;/nav&gt;
+
+      {/* Ici s'affiche la route enfant qui correspond à l'URL */}
+      &lt;Outlet /&gt;
+    &lt;/section&gt;
+  )
+}</code></pre></figure><figure class="code"><figcaption><span>src/pages/SoireeVendredi.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { Link } from 'react-router'
+
+export function SoireeVendredi() {
+  return (
+    &lt;article&gt;
+      &lt;h2&gt;Vendredi&lt;/h2&gt;
+      &lt;p&gt;Catan · 20 h&lt;/p&gt;
+      &lt;Link to="/jeux/catan"&gt;Voir la fiche de Catan&lt;/Link&gt;
+    &lt;/article&gt;
+  )
+}</code></pre></figure><figure class="code"><figcaption><span>src/pages/SoireeSamedi.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { Link } from 'react-router'
+
+export function SoireeSamedi() {
+  return (
+    &lt;article&gt;
+      &lt;h2&gt;Samedi&lt;/h2&gt;
+      &lt;p&gt;Pandémie · 15 h&lt;/p&gt;
+      &lt;Link to="/jeux/pandemie"&gt;Voir la fiche de Pandémie&lt;/Link&gt;
+    &lt;/article&gt;
+  )
+}</code></pre></figure><h3 id="r-navlink">NavLink : le lien actif</h3><p><code>NavLink</code> est un <code>Link</code> qui sait s’il correspond à l’URL actuelle. Quand c’est le cas, il reçoit tout seul la classe <code>active</code> et l’attribut <code>aria-current="page"</code> : il ne reste qu’à les styler. Sans <code>end</code>, un lien vers <code>/soirees</code> reste actif sur <code>/soirees/samedi</code> aussi, car l’URL commence pareil. Le lien vers <code>/</code> fait exception : il n’est actif qu’à la racine.</p><figure class="code"><figcaption><span>src/components/Entete.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { NavLink } from 'react-router'
+
+export function Entete() {
+  return (
+    &lt;header&gt;
+      &lt;nav aria-label="Navigation principale"&gt;
+        &lt;NavLink to="/"&gt;Accueil&lt;/NavLink&gt;
+        &lt;NavLink to="/jeux"&gt;Jeux&lt;/NavLink&gt;
+        &lt;NavLink to="/soirees"&gt;Soirées&lt;/NavLink&gt;
+      &lt;/nav&gt;
+    &lt;/header&gt;
+  )
+}</code></pre></figure><figure class="code"><figcaption><span>src/styles/style.css</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-css">/* NavLink ajoute la classe "active" au lien de la page affichée */
+nav a.active {
+  color: #ff5c8a;
+  text-decoration: underline;
+}
+
+/* Variante : nav a[aria-current="page"] { … } cible la même chose */</code></pre></figure><p>Si tu veux ta propre classe, <code>className</code> accepte une fonction : <code>className={({ isActive }) =&gt; (isActive ? 'lien lien-actif' : 'lien')}</code>.</p><h3 id="r-exos">Ton sujet Cinéclub, notion par notion</h3><table class="stack"><thead><tr><th>Dans le sujet</th><th>Notion</th><th>Section</th></tr></thead><tbody><tr><td>Exercice 1 · accueil, catalogue</td><td><code>Routes</code>, <code>Route</code>, <code>Link</code></td><td><a href="#r-routes">Routes</a></td></tr><tr><td>Exercice 2 · fiches des films</td><td>Lien construit avec le slug, <code>:slug</code>, <code>useParams</code></td><td><a href="#r-params">Paramètre</a></td></tr><tr><td>Exercice 3 · film / page introuvable</td><td><code>find</code> → <code>undefined</code>, route <code>*</code></td><td><a href="#r-404">Introuvable</a></td></tr><tr><td>Exercice 4 · programme soir / week-end</td><td>Routes imbriquées, <code>Outlet</code>, <code>index</code></td><td><a href="#r-outlet">Imbrication</a></td></tr><tr><td>Bonus 1 · infos, à l’affiche</td><td>Nouvelles <code>Route</code> + <code>filter</code></td><td><a href="#filtrer">Filtrer</a></td></tr><tr><td>Bonus 2 · film suivant, par genre</td><td><code>findIndex</code> et modulo ; paramètre <code>:genre</code> + <code>filter</code></td><td><a href="#r-params">Paramètre</a></td></tr><tr><td>Bonus 3 · suggestions, raccourcis</td><td><code>Link</code> dans les pages d’erreur, <code>slice</code></td><td><a href="#r-404">Introuvable</a></td></tr><tr><td>Bonus 4 · matinée, lien actif</td><td>Route enfant de plus, <code>NavLink</code> + <code>end</code></td><td><a href="#r-navlink">NavLink</a></td></tr></tbody></table>
+    <div class="pieges"><h3>Pièges</h3><ul><li>Un <code>&lt;a href&gt;</code> au lieu de <code>Link</code> : la page se recharge et tout le state repart de zéro.</li><li>Erreur « … may be used only in the context of a &lt;Router&gt; component » : <code>BrowserRouter</code> manque dans <code>main.tsx</code>.</li><li>Les enfants d’une route imbriquée ne s’affichent pas : il manque <code>&lt;Outlet /&gt;</code> dans le composant parent.</li><li><code>useParams()</code> renvoie <code>undefined</code> : le nom ne correspond pas (<code>:slug</code> dans le path, <code>id</code> dans le composant).</li><li>Écrire <code>path="/samedi"</code> dans une route enfant : le <code>/</code> en tête en fait un chemin absolu, il ne se colle plus au parent.</li><li>Comparer un <code>id</code> numérique au texte de <code>useParams</code> sans <code>Number(…)</code> : <code>find</code> ne trouve jamais rien.</li></ul></div>
+    <nav class="doc" aria-label="Documentation React Router : plusieurs pages"><span>Doc officielle</span><a href="https://reactrouter.com/start/declarative/routing" target="_blank" rel="noopener">Routing (mode déclaratif) ↗</a><a href="https://reactrouter.com/start/declarative/navigating" target="_blank" rel="noopener">Naviguer : Link, NavLink ↗</a><a href="https://reactrouter.com/api/components/NavLink" target="_blank" rel="noopener">NavLink (référence) ↗</a><a href="https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Template_literals" target="_blank" rel="noopener">Template strings ↗</a><a href="https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Global_Objects/Array/findIndex" target="_blank" rel="noopener">Array.findIndex ↗</a></nav>
+  </div>
+</section>
+<section class="chap" id="fetch">
+  <div class="inner">
+    <h2>fetch et async / await : charger des données</h2>
+    <p class="vu"><span>Vu dans</span> Station radio · <code>StationPanel</code>, <code>ShowsPanel</code>, <code>StudiosPanel</code></p>
+    <div class="intro"><p>Jusqu’ici, les données venaient d’un fichier <code>.ts</code> importé : elles étaient là immédiatement. Avec <code>fetch</code>, elles viennent d’une <strong>adresse</strong> : un fichier du dossier <code>public/</code> aujourd’hui, une API NestJS demain. Ça prend du temps, et ça peut échouer. Pour chaque chargement, il faut donc prévoir quoi afficher <strong>pendant l’attente</strong>, <strong>en cas d’échec</strong> et <strong>si la liste est vide</strong>.</p></div>
+    <h3 id="f-async">Asynchrone : un ticket de commande</h3><p>Au comptoir, on ne te donne pas ton plat tout de suite : on te donne un <strong>ticket</strong>, et le plat arrive plus tard. <code>fetch</code> fait pareil : il renvoie tout de suite une <strong>Promise</strong> (le ticket), et la vraie réponse arrive plus tard. <code>await</code> veut dire « attends que la promesse soit tenue, puis donne-moi la valeur ». Pendant cette attente, la page continue de vivre : on peut cliquer, React affiche.</p><p><code>await</code> ne s’écrit que dans une fonction marquée <code>async</code>. Une fonction <code>async</code> renvoie elle-même une promesse.</p><table class="stack"><thead><tr><th>Écriture</th><th>Ce que tu obtiens</th></tr></thead><tbody><tr><td><code>fetch(url)</code></td><td>Une <code>Promise&lt;Response&gt;</code> : le ticket, pas encore la réponse</td></tr><tr><td><code>await fetch(url)</code></td><td>La <code>Response</code> : statut HTTP (<code>ok</code>, <code>status</code>), corps pas encore lu</td></tr><tr><td><code>response.json()</code></td><td>Encore une promesse : lire le corps prend aussi du temps</td></tr><tr><td><code>await response.json()</code></td><td>Les données : un tableau, un objet…</td></tr></tbody></table><h3 id="f-etapes">Les 4 étapes d’un chargement</h3><ol class="etapes"><li><code>await fetch(adresse)</code> : demander la ressource.</li><li>Vérifier <code>response.ok</code> : un 404 n’est <strong>pas</strong> une erreur pour <code>fetch</code>, c’est à toi de la lancer avec <code>throw</code>.</li><li><code>await response.json()</code> : lire le corps de la réponse.</li><li>Vérifier la <strong>forme</strong> des données : écrire <code>const data: Jeu[] = …</code> ne contrôle rien, c’est une promesse que tu fais à TypeScript. Le fichier peut contenir autre chose.</li></ol><p>Le tout dans un <code>try</code> : réseau coupé, <code>throw</code>, JSON illisible… tout saute dans le <code>catch</code>. Le <code>finally</code> s’exécute dans tous les cas, succès ou échec.</p><figure class="code"><figcaption><span>public/data/jeux.json</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-json">[
+  { "id": "catan", "nom": "Catan", "joueursMax": 4 },
+  { "id": "dixit", "nom": "Dixit", "joueursMax": 8 }
+]</code></pre></figure><figure class="code"><figcaption><span>src/components/PanneauJeux.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { useState } from 'react'
+
+// Forme attendue de chaque élément du fichier jeux.json
+type Jeu = {
+  id: string
+  nom: string
+  joueursMax: number
+}
+
+export function PanneauJeux() {
+  // null = rien reçu pour l'instant  ≠  [] = liste reçue mais vide
+  const [jeux, setJeux] = useState&lt;Jeu[] | null&gt;(null)
+  const [enChargement, setEnChargement] = useState(false)
+  const [erreur, setErreur] = useState(false)
+
+  // async : cette fonction a le droit d'utiliser await
+  async function chargerJeux() {
+    setEnChargement(true)
+    setErreur(false)   // une nouvelle tentative efface l'ancien message
+
+    try {
+      // 1. Demander le fichier : public/data/jeux.json → adresse /data/jeux.json
+      const response = await fetch('/data/jeux.json')
+
+      // 2. Un 404 n'arrive pas dans le catch tout seul : on vérifie ok
+      if (!response.ok) {
+        throw new Error('HTTP ' + response.status)
+      }
+
+      // 3. Lire le corps de la réponse comme du JSON
+      const data: Jeu[] = await response.json()
+
+      // 4. Vérifier la forme : un tableau dont CHAQUE élément a les bons champs
+      const formeOk = Array.isArray(data)
+        &amp;&amp; data.every((jeu) =&gt; typeof jeu.id === 'string' &amp;&amp; typeof jeu.nom === 'string')
+      if (!formeOk) {
+        throw new Error('Données inattendues')
+      }
+
+      setJeux(data)   // le state change → React réaffiche avec la liste
+    } catch {
+      // Réseau coupé, 404, JSON illisible ou mauvaise forme : on arrive ici
+      setJeux(null)
+      setErreur(true)
+    } finally {
+      // Succès ou échec, l'attente est terminée
+      setEnChargement(false)
+    }
+  }
+
+  return (
+    &lt;section className="panel"&gt;
+      &lt;h2&gt;Nos jeux&lt;/h2&gt;
+      &lt;button type="button" onClick={chargerJeux} disabled={enChargement}&gt;
+        Charger les jeux
+      &lt;/button&gt;
+
+      {enChargement &amp;&amp; &lt;p className="notice"&gt;Chargement des jeux…&lt;/p&gt;}
+      {erreur &amp;&amp; &lt;p className="notice error" role="alert"&gt;Impossible de charger les jeux.&lt;/p&gt;}
+      {jeux !== null &amp;&amp; jeux.length === 0 &amp;&amp; &lt;p className="notice"&gt;Aucun jeu disponible.&lt;/p&gt;}
+      {jeux !== null &amp;&amp; jeux.length &gt; 0 &amp;&amp; (
+        &lt;ul&gt;
+          {jeux.map((jeu) =&gt; (
+            &lt;li key={jeu.id}&gt;
+              &lt;strong&gt;{jeu.nom}&lt;/strong&gt; · {jeu.joueursMax} joueurs max
+            &lt;/li&gt;
+          ))}
+        &lt;/ul&gt;
+      )}
+    &lt;/section&gt;
+  )
+}</code></pre></figure><table class="stack"><thead><tr><th>Situation</th><th>Le state</th><th>À l’écran</th></tr></thead><tbody><tr><td>Rien demandé</td><td><code>jeux = null</code></td><td>le bouton seul</td></tr><tr><td>Pendant l’attente</td><td><code>enChargement = true</code></td><td>bouton désactivé + « Chargement… »</td></tr><tr><td>Reçu, vide</td><td><code>jeux = []</code></td><td>« Aucun jeu disponible. »</td></tr><tr><td>Reçu, rempli</td><td><code>jeux = [ … ]</code></td><td>la liste</td></tr><tr><td>Échec</td><td><code>erreur = true</code></td><td>le message d’erreur</td></tr></tbody></table><p><code>every</code> renvoie <code>true</code> si <strong>tous</strong> les éléments passent le test, et aussi pour un tableau vide : c’est ce qui permet à une liste vide d’être acceptée, puis affichée « Aucun jeu disponible ».</p><h3 id="f-effet">Charger dès l’ouverture : useEffect</h3><p>Sans clic, on lance le chargement <strong>après le premier affichage</strong> avec <code>useEffect(…, [])</code>. La fonction donnée à <code>useEffect</code> ne peut pas être <code>async</code> elle-même : elle doit renvoyer rien (ou une fonction de nettoyage), pas une promesse. On écrit donc la fonction <code>async</code> <strong>à l’intérieur</strong>, et on l’appelle juste après.</p><p>Ici, pas besoin d’un state <code>enChargement</code> : le chargement démarre tout seul, donc « pas encore reçu et pas d’erreur » veut forcément dire « en cours ». C’est une valeur dérivée.</p><figure class="code"><figcaption><span>public/data/horaires.json</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-json">[
+  { "jour": "Mardi", "ouverture": "18 h – 22 h" },
+  { "jour": "Jeudi", "ouverture": "18 h – 23 h" }
+]</code></pre></figure><figure class="code"><figcaption><span>src/components/PanneauHoraires.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { useEffect, useState } from 'react'
+
+type Horaire = {
+  jour: string
+  ouverture: string
+}
+
+export function PanneauHoraires() {
+  const [horaires, setHoraires] = useState&lt;Horaire[] | null&gt;(null)
+  const [erreur, setErreur] = useState(false)
+
+  useEffect(() =&gt; {
+    // La fonction de useEffect ne peut pas être async : on en crée une dedans
+    async function charger() {
+      try {
+        const response = await fetch('/data/horaires.json')
+        if (!response.ok) {
+          throw new Error('HTTP ' + response.status)
+        }
+        const data: Horaire[] = await response.json()
+        if (!Array.isArray(data)) {
+          throw new Error('Données inattendues')
+        }
+        setHoraires(data)
+      } catch {
+        setErreur(true)
+      }
+    }
+
+    charger()
+  }, [])   // [] : une seule fois, après le premier affichage
+
+  if (erreur) {
+    return &lt;p className="notice error" role="alert"&gt;Impossible de charger les horaires.&lt;/p&gt;
+  }
+  if (horaires === null) {
+    return &lt;p className="notice"&gt;Chargement des horaires…&lt;/p&gt;   // pas encore reçu
+  }
+  if (horaires.length === 0) {
+    return &lt;p className="notice"&gt;Aucun horaire disponible.&lt;/p&gt;
+  }
+  return (
+    &lt;ul&gt;
+      {horaires.map((horaire) =&gt; (
+        &lt;li key={horaire.jour}&gt;{horaire.jour} : {horaire.ouverture}&lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  )
+}</code></pre></figure><figure class="code"><figcaption><span>src/App.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { PanneauJeux } from './components/PanneauJeux'
+import { PanneauHoraires } from './components/PanneauHoraires'
+
+export default function App() {
+  return (
+    &lt;main&gt;
+      &lt;PanneauJeux /&gt;       {/* se charge au clic */}
+      &lt;PanneauHoraires /&gt;   {/* se charge tout seul à l'ouverture */}
+    &lt;/main&gt;
+  )
+}</code></pre></figure><p>Pour tester l’échec et la liste vide sans toucher au code des composants : change temporairement l’adresse (<code>/data/existe-pas.json</code> donne un 404) ou pointe vers un fichier qui contient <code>[]</code>. Compter, trier et rechercher dans la liste reçue se fait ensuite exactement comme au chapitre « Rechercher, filtrer, trier ».</p>
+    <div class="pieges"><h3>Pièges</h3><ul><li>Oublier <code>await</code> : <code>const response = fetch(…)</code> te donne la promesse, pas la réponse, et <code>response.ok</code> n’existe pas → erreur TypeScript.</li><li>Croire qu’un 404 tombe dans le <code>catch</code> : non, <code>fetch</code> n’échoue que si le réseau échoue. Sans le test <code>response.ok</code>, tu essaies de lire une page d’erreur comme du JSON.</li><li><code>useEffect(async () =&gt; { … })</code> : erreur TypeScript, car une fonction <code>async</code> renvoie une promesse et <code>useEffect</code> attend rien ou une fonction de nettoyage.</li><li>Chemin : un fichier rangé dans <code>public/data/x.json</code> se demande avec <code>/data/x.json</code>, sans <code>public</code>.</li><li>Initialiser avec <code>[]</code> au lieu de <code>null</code> : « Aucun jeu disponible » s’affiche avant même la fin du chargement.</li><li>En développement, StrictMode lance l’effet deux fois : deux requêtes dans l’onglet Réseau, c’est normal.</li></ul></div>
+    <nav class="doc" aria-label="Documentation fetch et async / await : charger des données"><span>Doc officielle</span><a href="https://developer.mozilla.org/fr/docs/Web/API/Fetch_API/Using_Fetch" target="_blank" rel="noopener">Utiliser fetch (MDN) ↗</a><a href="https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Statements/async_function" target="_blank" rel="noopener">async function ↗</a><a href="https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Operators/await" target="_blank" rel="noopener">await ↗</a><a href="https://developer.mozilla.org/fr/docs/Web/JavaScript/Guide/Using_promises" target="_blank" rel="noopener">Utiliser les promesses ↗</a><a href="https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Statements/try...catch" target="_blank" rel="noopener">try…catch…finally ↗</a><a href="https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Global_Objects/Array/every" target="_blank" rel="noopener">Array.every ↗</a><a href="https://fr.react.dev/reference/react/useEffect#fetching-data-with-effects" target="_blank" rel="noopener">Charger des données dans un effet ↗</a></nav>
+  </div>
+</section>
+
+<footer class="band fin">
+  <div class="inner">
+    <h2>La doc à garder ouverte</h2>
+    <ul class="biblio">
+      <li><a href="https://fr.react.dev/learn" target="_blank" rel="noopener">fr.react.dev/learn ↗</a><p>Le cours officiel, en français. Ses chapitres suivent à peu près l’ordre de tes TP.</p></li>
+      <li><a href="https://reactrouter.com/start/declarative/installation" target="_blank" rel="noopener">reactrouter.com — mode déclaratif ↗</a><p>Ton mode de React Router : Routes, Route, Link, NavLink, useParams.</p></li>
+      <li><a href="https://developer.mozilla.org/fr/docs/Web/API/Fetch_API/Using_Fetch" target="_blank" rel="noopener">MDN — Utiliser fetch ↗</a><p>Requêtes, réponses, statut HTTP, lecture du JSON : la référence pour charger des données.</p></li>
+      <li><a href="https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Global_Objects/Array" target="_blank" rel="noopener">MDN — Array ↗</a><p>map, filter, find, findIndex, sort, slice : la moitié du travail en React.</p></li>
+      <li><a href="https://www.typescriptlang.org/docs/handbook/2/everyday-types.html" target="_blank" rel="noopener">TypeScript — types de base ↗</a><p>type, unions, tableaux, undefined : ce que TypeScript te demande dans les TP.</p></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+{
+  if (window.hljs) { hljs.configure({ ignoreUnescapedHTML: true }); hljs.highlightAll() }
+
+  for (const fig of document.querySelectorAll('figure.code')) {
+    const bouton = fig.querySelector('.copier')
+    const code = fig.querySelector('pre code')
+    bouton.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(code.textContent); bouton.textContent = 'Copié' }
+      catch (e) { bouton.textContent = 'Copie bloquée' }
+      setTimeout(() => { bouton.textContent = 'Copier' }, 1600)
+    })
+  }
+
+  const liens = new Map([...document.querySelectorAll('.toc a')].map(a => [a.getAttribute('href').slice(1), a]))
+  const espion = new IntersectionObserver(entrees => {
+    for (const e of entrees) {
+      if (!e.isIntersecting) continue
+      for (const a of liens.values()) a.classList.remove('on')
+      const a = liens.get(e.target.id)
+      if (a) {
+        a.classList.add('on')
+        const barre = a.parentElement
+        barre.scrollLeft += a.getBoundingClientRect().left - barre.getBoundingClientRect().left - barre.clientWidth / 2 + a.offsetWidth / 2
+      }
+    }
+  }, { rootMargin: '-40% 0px -55% 0px' })
+  for (const s of document.querySelectorAll('.chap')) espion.observe(s)
+}
+</script>
+</body>
+</html>

@@ -529,8 +529,62 @@ export default function App() {
       &lt;Inventaire /&gt;
     &lt;/main&gt;
   )
-}</code></pre></figure>
-    <div class="pieges"><h3>Pièges</h3><ul><li><code>jeux.push(x); setJeux(jeux)</code> : même tableau → aucun nouvel affichage.</li><li><code>{ ...jeu }</code> copie les champs du premier niveau seulement. Suffisant pour des textes et des nombres ; un tableau à l’intérieur resterait partagé.</li></ul></div>
+}</code></pre></figure><h3 id="immutabilite-ajout">Ajouter avec un nouveau numéro, en tête de liste</h3><p>Quand chaque élément a un <strong>numéro</strong> (<code>id: number</code>), l’ajout se fait en trois temps : calculer le numéro suivant, construire l’objet complet, puis le placer <strong>devant</strong> les autres. Une information pas encore connue vaut <code>null</code>, jamais <code>0</code> ni <code>''</code> : <code>0</code> est une vraie valeur (« zéro exemplaire »), et une vérification peut la refuser.</p><figure class="code"><figcaption><span>src/components/Emprunts.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { useState } from 'react'
+
+type Emprunt = {
+  id: number              // numéro unique, ne change jamais
+  jeu: string
+  emprunteur: string
+  retour: string | null   // null = date de retour pas encore connue
+}
+
+const empruntsDeDepart: Emprunt[] = [
+  { id: 1, jeu: 'Catan', emprunteur: 'Léa', retour: '12/12' },
+  { id: 2, jeu: 'Dixit', emprunteur: 'Hugo', retour: null },
+]
+
+export function Emprunts() {
+  const [emprunts, setEmprunts] = useState&lt;Emprunt[]&gt;(empruntsDeDepart)
+
+  function ajouter(jeu: string, emprunteur: string) {
+    // 1. Numéro suivant : le plus grand + 1, ou 1 si la liste est vide
+    //    (sur un tableau vide, Math.max() vaut -Infinity)
+    const nouvelId = emprunts.length &gt; 0
+      ? Math.max(...emprunts.map((emprunt) =&gt; emprunt.id)) + 1
+      : 1
+
+    // 2. L'objet complet : ce qu'on ne connaît pas encore vaut null
+    const nouveau: Emprunt = { id: nouvelId, jeu, emprunteur, retour: null }
+
+    // 3. En tête : le nouveau d'abord, puis tous les anciens dépliés avec ...
+    setEmprunts([nouveau, ...emprunts])
+  }
+
+  return (
+    &lt;section&gt;
+      &lt;button type="button" onClick={() =&gt; ajouter('Pandémie', 'Inès')}&gt;
+        Prêter Pandémie à Inès
+      &lt;/button&gt;
+      &lt;ul&gt;
+        {emprunts.map((emprunt) =&gt; (
+          &lt;li key={emprunt.id}&gt;
+            n° {emprunt.id} · {emprunt.jeu} · {emprunt.emprunteur} —
+            {emprunt.retour === null ? ' Retour à confirmer' : ' Retour le ' + emprunt.retour}
+          &lt;/li&gt;
+        ))}
+      &lt;/ul&gt;
+    &lt;/section&gt;
+  )
+}</code></pre></figure><figure class="code"><figcaption><span>src/App.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { Emprunts } from './components/Emprunts'
+
+export default function App() {
+  return (
+    &lt;main&gt;
+      &lt;Emprunts /&gt;
+    &lt;/main&gt;
+  )
+}</code></pre></figure><p>Au premier clic, « n° 3 · Pandémie · Inès — Retour à confirmer » apparaît <strong>en haut</strong> de la liste. <code>{ id: nouvelId, jeu, emprunteur, … }</code> : quand le paramètre porte le même nom que le champ, <code>jeu</code> suffit (c’est l’écriture courte de <code>jeu: jeu</code>).</p>
+    <div class="pieges"><h3>Pièges</h3><ul><li><code>jeux.push(x); setJeux(jeux)</code> : même tableau → aucun nouvel affichage.</li><li><code>{ ...jeu }</code> copie les champs du premier niveau seulement. Suffisant pour des textes et des nombres ; un tableau à l’intérieur resterait partagé.</li><li><code>[...liste, nouveau]</code> ajoute <strong>à la fin</strong>, <code>[nouveau, ...liste]</code> ajoute <strong>en tête</strong> : l’ordre dans les crochets est l’ordre d’affichage.</li><li>Oublier le cas de la liste vide : <code>Math.max()</code> sans aucun nombre vaut <code>-Infinity</code>, et <code>-Infinity + 1</code> aussi. Le nouvel élément aurait un numéro absurde.</li><li>Mettre <code>0</code> ou <code>''</code> pour « pas encore connu » : c’est une vraie valeur. Si le type prévoit <code>| null</code>, c’est <code>null</code> qu’il faut.</li></ul></div>
     <nav class="doc" aria-label="Documentation Modifier un tableau ou un objet du state"><span>Doc officielle</span><a href="https://fr.react.dev/learn/updating-arrays-in-state" target="_blank" rel="noopener">Mettre à jour un tableau ↗</a><a href="https://fr.react.dev/learn/updating-objects-in-state" target="_blank" rel="noopener">Mettre à jour un objet ↗</a><a href="https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Operators/Spread_syntax" target="_blank" rel="noopener">Syntaxe de décomposition (...) ↗</a></nav>
   </div>
 </section>
@@ -810,7 +864,7 @@ export default function App() {
     &lt;/main&gt;
   )
 }</code></pre></figure>
-    <div class="pieges"><h3>Pièges</h3><ul><li>Un setter est une fonction comme une autre : on peut le donner en paramètre. Dans Bon à tirer, <code>saveProofs(proofs, setCanSave)</code> écrit le registre puis appelle lui-même <code>setCanSave(true)</code> ou <code>setCanSave(false)</code>.</li><li><code>as Jeu[]</code> fait confiance au texte stocké. Ta fonction <code>isRequest</code> du TP Matériel, qui vérifie chaque champ, est plus sûre.</li><li>Un effet pour calculer une liste filtrée ou un total est inutile : calcule-le directement pendant le rendu.</li><li>Un setter appelé dans un effet sans tableau de dépendances → boucle infinie.</li><li>En développement, StrictMode lance chaque effet deux fois au démarrage : c’est voulu.</li></ul></div>
+    <div class="pieges"><h3>Pièges</h3><ul><li>Un setter est une fonction comme une autre : on peut le donner en paramètre. Dans Bon à tirer, <code>saveProofs(proofs, setCanSave)</code> écrit le registre puis appelle lui-même <code>setCanSave(true)</code> ou <code>setCanSave(false)</code>.</li><li><code>as Jeu[]</code> fait confiance au texte stocké. Ta fonction <code>isRequest</code> du TP Matériel, qui vérifie chaque champ, est plus sûre.</li><li>Un effet pour calculer une liste filtrée ou un total est inutile : calcule-le directement pendant le rendu.</li><li>Un setter appelé dans un effet sans tableau de dépendances → boucle infinie.</li><li>En développement, StrictMode lance chaque effet deux fois au démarrage : c’est voulu.</li><li>Une seule valeur que la fonction de chargement refuse, et c’est <strong>toute</strong> la sauvegarde qui est rejetée. Exemple dans Bon à tirer : <code>copies: 0</code> alors que <code>loadProofs</code> n’accepte que <code>null</code> ou un nombre &gt; 0. Au F5, on repart des données de départ, puis l’effet de sauvegarde les réécrit par-dessus : tout est perdu. Respecte exactement la forme que le chargement vérifie.</li><li>Remettre la sauvegarde à zéro : dans la console du navigateur (F12), tape <code>localStorage.removeItem('la-cle')</code> puis F5. Pour voir ce qui est stocké : <code>localStorage.getItem('la-cle')</code>, ou l’onglet <strong>Application</strong> des outils de développement de Chrome, rubrique <strong>Local storage</strong>.</li></ul></div>
     <nav class="doc" aria-label="Documentation useEffect et localStorage"><span>Doc officielle</span><a href="https://fr.react.dev/learn/synchronizing-with-effects" target="_blank" rel="noopener">Synchroniser avec des effets ↗</a><a href="https://fr.react.dev/learn/you-might-not-need-an-effect" target="_blank" rel="noopener">Vous n’avez pas forcément besoin d’un effet ↗</a><a href="https://developer.mozilla.org/fr/docs/Web/API/Window/localStorage" target="_blank" rel="noopener">localStorage (MDN) ↗</a></nav>
   </div>
 </section>

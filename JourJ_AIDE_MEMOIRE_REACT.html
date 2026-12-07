@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aide-mémoire React — Jour J</title>
+<style>
+:root{--bg:#0d1117;--pn:#161b22;--pn2:#1c2230;--bd:#30363d;--tx:#e6edf3;--mu:#8b949e;--ac:#58a6ff;--ok:#3fb950;--wa:#d29922;--er:#f85149}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 "Segoe UI",system-ui,-apple-system,sans-serif}
+header.top{position:sticky;top:0;z-index:5;background:rgba(13,17,23,.97);border-bottom:1px solid var(--bd);padding:12px 18px 10px}
+.l1{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.l1 h1{font-size:17px;margin:0;white-space:nowrap}
+.l1 h1 span{color:var(--mu);font-weight:400}
+#q{flex:1;min-width:260px;font-size:18px;padding:10px 14px;border-radius:10px;border:1px solid var(--bd);background:var(--pn);color:var(--tx);outline:none}
+#q:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(88,166,255,.2)}
+#nb{color:var(--mu);font-size:13px;white-space:nowrap}
+.l2{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.chip,.btn{border:1px solid var(--bd);background:var(--pn);color:var(--tx);border-radius:999px;padding:3px 9px;font-size:12.5px;cursor:pointer}
+.chip:hover,.btn:hover{border-color:var(--ac);color:var(--ac)}
+.btn{border-radius:6px;margin-left:auto}.btn+.btn{margin-left:0}
+.wrap{display:grid;grid-template-columns:300px 1fr;gap:0}
+nav.side{position:sticky;top:112px;height:calc(100vh - 112px);overflow:auto;border-right:1px solid var(--bd);padding:10px 8px 40px}
+.sc{color:var(--mu);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin:14px 8px 4px}
+nav.side a{display:block;color:var(--tx);text-decoration:none;font-size:13px;padding:3px 8px;border-radius:6px}
+nav.side a:hover{background:var(--pn)}
+nav.side a.cache,.sg.cache{display:none}
+main{display:flex;flex-direction:column;gap:10px;padding:14px 22px 80px;min-width:0}
+.fiche{background:var(--pn);border:1px solid var(--bd);border-radius:12px;overflow:hidden;scroll-margin-top:120px}
+.fiche.cache{display:none}
+.fiche>header{display:flex;align-items:center;gap:10px;padding:11px 16px;cursor:pointer;user-select:none}
+.fiche>header:hover{background:var(--pn2)}
+.fiche h3{margin:0;font-size:16px;flex:1}
+.fiche h3::before{content:"▾ ";color:var(--mu)}
+.fiche.ferme h3::before{content:"▸ "}
+.fiche.ferme .corps{display:none}
+.badge{font-size:11px;color:var(--mu);border:1px solid var(--bd);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.corps{padding:4px 18px 16px;border-top:1px solid var(--bd)}
+.corps h4{margin:16px 0 6px;font-size:14px;color:var(--ac)}
+code{font-family:"JetBrains Mono",Consolas,"Cascadia Mono",monospace;font-size:13px;background:#0b0f14;border:1px solid #262c36;border-radius:5px;padding:0 4px}
+.code{margin:10px 0;border:1px solid var(--bd);border-radius:9px;overflow:hidden;background:#0b0f14}
+.ch{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;background:#111722;border-bottom:1px solid var(--bd);font-size:12px;color:var(--mu)}
+.ch code{background:none;border:0}
+.cp{border:1px solid var(--bd);background:var(--pn);color:var(--tx);border-radius:6px;font-size:12px;padding:2px 9px;cursor:pointer}
+.cp.ok{color:var(--ok);border-color:var(--ok)}
+pre{margin:0;padding:12px 14px;overflow:auto;font-size:13px;line-height:1.5}
+pre code{background:none;border:0;padding:0;font-size:13px;white-space:pre}
+.k{color:#ff7b72}.s{color:#a5d6ff}.c{color:#8b949e;font-style:italic}.a{color:#d2a8ff}
+.tw{overflow:auto;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border:1px solid var(--bd);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#111722;color:var(--mu);font-weight:600}
+tr.grp td{background:#111722;color:var(--ac);font-weight:600}
+.note{border-left:3px solid var(--wa);background:rgba(210,153,34,.08);padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0}
+.note b{color:var(--wa)}
+.tip{border-left:3px solid var(--ok);background:rgba(63,185,80,.08);padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0}
+.quand{color:#c9d1d9}.quand b{color:var(--ok)}
+mark{background:rgba(88,166,255,.3);color:inherit;border-radius:3px}
+tr.horsrech{display:none}
+tr.dansrech td{background:rgba(88,166,255,.12)}
+kbd{border:1px solid var(--bd);border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:12px;background:var(--pn)}
+#vide{display:none;color:var(--mu);padding:30px;text-align:center}
+#approx{display:none;color:var(--wa);font-size:13px}
+#accueil{order:-1}
+#accueil h2{font-size:18px;margin:18px 0 10px;scroll-margin-top:120px}#accueil h2:first-child{margin-top:4px}
+#accueil h2 small{font-size:12.5px;color:var(--mu);font-weight:400;margin-left:8px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.mcard{background:var(--pn);border:1px solid var(--bd);border-left:3px solid var(--ac);border-radius:10px;padding:10px 12px}
+.mnom{font-weight:700;font-size:15px;margin-bottom:5px;color:var(--ac)}
+.mlig{font-size:13px;margin:2px 0}.mlig span{color:var(--mu)}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;align-items:start}
+.rgrp{background:var(--pn);border:1px solid var(--bd);border-radius:10px;padding:8px 8px 6px}
+.rtit{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);margin:2px 4px 6px}
+.rac{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;background:none;border:0;color:var(--tx);padding:3px 4px;border-radius:6px;cursor:pointer;font-size:13.5px}
+.rac:hover{background:var(--pn2)}
+.rac code{color:var(--ok);min-width:92px;background:none;border:0;padding:0;font-weight:600}
+.gros{border:1px solid var(--ac);background:var(--ac);color:#0d1117;font-weight:700;border-radius:8px;padding:4px 14px;font-size:13.5px;cursor:pointer}
+.gros:hover{filter:brightness(1.1)}
+nav.side a.acc{color:var(--ac);font-weight:600}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}nav.side{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="l1">
+    <h1>Aide-mémoire React <span>· Jour J</span></h1>
+    <input id="q" type="search" placeholder="Cherche : map, filter, fetch, useParams, formulaire, erreur…" autocomplete="off" autofocus>
+    <span id="nb"></span>
+  </div>
+  <div class="l2"><button class="gros" type="button" data-aller="p-raccourcis">Raccourcis</button><button class="chip" type="button" data-q="map">map</button><button class="chip" type="button" data-q="key">key</button><button class="chip" type="button" data-q="props">props</button><button class="chip" type="button" data-q="filter">filter</button><button class="chip" type="button" data-q="tri">tri</button><button class="chip" type="button" data-q="formulaire">formulaire</button><button class="chip" type="button" data-q="select">select</button><button class="chip" type="button" data-q="checkbox">checkbox</button><button class="chip" type="button" data-q="usestate">usestate</button><button class="chip" type="button" data-q="useeffect">useeffect</button><button class="chip" type="button" data-q="localstorage">localstorage</button><button class="chip" type="button" data-q="fetch">fetch</button><button class="chip" type="button" data-q="route">route</button><button class="chip" type="button" data-q="useparams">useparams</button><button class="chip" type="button" data-q="link">link</button><button class="chip" type="button" data-q="navlink">navlink</button><button class="chip" type="button" data-q="outlet">outlet</button><button class="chip" type="button" data-q="onglets">onglets</button><button class="chip" type="button" data-q="children">children</button><button class="chip" type="button" data-q="erreur">erreur</button><span id="approx">Aucune fiche avec tous les mots : voici les plus proches.</span>
+    <button class="btn" id="ouvrir" type="button">Tout ouvrir</button><button class="btn" id="fermer" type="button">Tout fermer</button></div>
+</header>
+<div class="wrap">
+  <nav class="side"><div class="sg"><div class="sc">Accès direct</div><a href="#p-raccourcis" class="acc" data-aller="p-raccourcis">Raccourcis</a></div><div class="sg"><div class="sc">Jour J</div><a href="#install" data-id="install">Installer avant le jour J (sur le PC de cours, avec réseau)</a><a href="#projet" data-id="projet">Créer le projet de l’éval depuis le socle</a><a href="#plan" data-id="plan">Méthode pour l’éval (E1 → E4 + bonus)</a><a href="#enonce" data-id="enonce">Phrase de l’énoncé → raccourci à taper</a><a href="#raccourcis" data-id="raccourcis">Tous les raccourcis (live templates) : la liste complète</a></div><div class="sg"><div class="sc">Bases</div><a href="#composant" data-id="composant">Composant + props typées</a><a href="#jsx" data-id="jsx">Règles du JSX (className, style, fragment, accolades)</a><a href="#types" data-id="types">Types TypeScript : union, null, undefined, as, ??</a><a href="#conditions" data-id="conditions">Affichage conditionnel : ternaire, &amp;&amp;, retour anticipé</a><a href="#liste" data-id="liste">Afficher une liste : map + key (+ message si vide)</a><a href="#evenements" data-id="evenements">Événements : onClick avec un argument</a><a href="#onglets" data-id="onglets">Onglets : un seul state + hidden</a><a href="#children" data-id="children">Cadre commun : la prop children</a></div><div class="sg"><div class="sc">State</div><a href="#state" data-id="state">useState : mémoire, valeur dérivée, prev =&gt;</a><a href="#relais" data-id="relais">Relayer une fonction sur 3 niveaux (App → page → carte)</a><a href="#modifier" data-id="modifier">Modifier un élément du state : map + { ...item }</a><a href="#ajouter" data-id="ajouter">Ajouter en tête avec un nouveau numéro</a><a href="#supprimer" data-id="supprimer">Supprimer un élément</a><a href="#doublon" data-id="doublon">Refuser un doublon (deux champs, sans majuscules ni espaces)</a></div><div class="sg"><div class="sc">Formulaires</div><a href="#formulaire" data-id="formulaire">Formulaire d’ajout complet (contrôlé, trim, message, Entrée)</a><a href="#champ" data-id="champ">Champ texte contrôlé dans son label</a><a href="#select" data-id="select">Menu déroulant contrôlé (select + union)</a><a href="#checkbox" data-id="checkbox">Case à cocher contrôlée</a></div><div class="sg"><div class="sc">Listes</div><a href="#filtrer" data-id="filtrer">Rechercher par texte + filtrer par menu (filter)</a><a href="#trier" data-id="trier">Trier une copie (+ case « Trier »)</a><a href="#compter" data-id="compter">Compter (compteur « X / Y »)</a><a href="#total" data-id="total">Total d’un champ (null compte pour 0)</a></div><div class="sg"><div class="sc">Données</div><a href="#effet" data-id="effet">useEffect : quand il se relance</a><a href="#sauvegarde" data-id="sauvegarde">Sauvegarde localStorage : retrouver après F5</a><a href="#fetch" data-id="fetch">Charger un JSON avec fetch (chargement / vide / échec / recharger)</a></div><div class="sg"><div class="sc">Routes</div><a href="#routes" data-id="routes">Routes : /, /x/:id, page introuvable</a><a href="#link" data-id="link">Link : naviguer sans recharger</a><a href="#fiche" data-id="fiche">Page fiche : useParams + Number + introuvable</a><a href="#navlink" data-id="navlink">NavLink : le lien de la page affichée</a><a href="#outlet" data-id="outlet">Routes imbriquées : Outlet + index</a><a href="#filtree" data-id="filtree">Page d’une sous-liste (/a-relire) avec liens vers les fiches</a></div><div class="sg"><div class="sc">Erreurs → solution</div><a href="#e-key" data-id="e-key">« Each child in a list should have a unique "key" prop »</a><a href="#e-import" data-id="e-import">« Cannot find name 'useState' » / 'Link' / 'Item'</a><a href="#e-undefined" data-id="e-undefined">« … possibly 'undefined' » / « 'X | undefined' is not assignable to 'X' »</a><a href="#e-prop" data-id="e-prop">« Property 'x' does not exist on type 'YProps' » / « Property 'x' is missing »</a><a href="#e-unused" data-id="e-unused">« 'props' / 'x' is declared but its value is never read »</a><a href="#e-rerender" data-id="e-rerender">« Too many re-renders »</a><a href="#e-submit" data-id="e-submit">« Type 'SubmitEvent' is not generic »</a><a href="#e-router" data-id="e-router">« useRoutes() / useHref() may be used only in the context of a &lt;Router&gt; »</a><a href="#e-blanc" data-id="e-blanc">Page blanche</a><a href="#e-vide" data-id="e-vide">La liste filtrée est toujours vide</a><a href="#e-rienfiltre" data-id="e-rienfiltre">Le filtre ne filtre rien</a><a href="#e-f5" data-id="e-f5">Au F5, tout revient comme au départ</a><a href="#e-fiche" data-id="e-fiche">La fiche est toujours « introuvable »</a><a href="#e-recharge" data-id="e-recharge">Un clic sur un lien recharge toute la page</a><a href="#e-outlet" data-id="e-outlet">Les sous-pages ne s’affichent pas</a><a href="#e-objet" data-id="e-objet">« Objects are not valid as a React child »</a><a href="#e-json" data-id="e-json">« Unexpected token '&lt;' … is not valid JSON »</a><a href="#e-vite" data-id="e-vite">« 'vite' n’est pas reconnu » au npm run dev</a></div></nav>
+  <main id="liste"><section id="accueil"><h2 id="p-raccourcis">Raccourcis <small>tape l’abréviation puis Tab · clic = les fiches qui l’utilisent</small></h2><div class="rgrid"><div class="rgrp"><div class="rtit">Fichiers entiers (fichier vide)</div><button type="button" class="rac" data-q="rcomp" title="Composant : type des props + export default (nom = nom du fichier)"><code>rcomp</code><span>Composant : type des props + export default (nom = nom du fichier)</span></button><button type="button" class="rac" data-q="rfiche" title="Page fiche d’une route /chemin/:id : useParams + find + « introuvable »"><code>rfiche</code><span>Page fiche d’une route /chemin/:id : useParams + find + « introuvable »</span></button><button type="button" class="rac" data-q="rcharge" title="Panneau qui charge un JSON à l’ouverture : fetch + états chargement / vide / erreur"><code>rcharge</code><span>Panneau qui charge un JSON à l’ouverture : fetch + états chargement / vide / erreur</span></button><button type="button" class="rac" data-q="rform" title="Formulaire d’ajout : 2 champs contrôlés, trim, message d’erreur, onAdd(champ1, champ2)"><code>rform</code><span>Formulaire d’ajout : 2 champs contrôlés, trim, message d’erreur, onAdd(champ1, champ2)</span></button></div><div class="rgrp"><div class="rtit">State et effets</div><button type="button" class="rac" data-q="ust" title="useState typé : const [x, setX] = useState&lt;Type&gt;(départ)"><code>ust</code><span>useState typé : const [x, setX] = useState&lt;Type&gt;(départ)</span></button><button type="button" class="rac" data-q="ueff" title="useEffect avec tableau de dépendances"><code>ueff</code><span>useEffect avec tableau de dépendances</span></button><button type="button" class="rac" data-q="ufetch" title="useEffect qui charge un JSON à l’ouverture (fetch + ok + json + try/catch)"><code>ufetch</code><span>useEffect qui charge un JSON à l’ouverture (fetch + ok + json + try/catch)</span></button><button type="button" class="rac" data-q="usave" title="useEffect qui sauvegarde un state dans le localStorage à chaque changement"><code>usave</code><span>useEffect qui sauvegarde un state dans le localStorage à chaque changement</span></button><button type="button" class="rac" data-q="uload" title="Fonction qui relit le localStorage (à donner à useState sans parenthèses)"><code>uload</code><span>Fonction qui relit le localStorage (à donner à useState sans parenthèses)</span></button></div><div class="rgrp"><div class="rtit">Listes</div><button type="button" class="rac" data-q="mapk" title="map dans le JSX, avec la key sur l’élément renvoyé"><code>mapk</code><span>map dans le JSX, avec la key sur l’élément renvoyé</span></button><button type="button" class="rac" data-q="listev" title="Liste ou message « vide » : ternaire + map + key"><code>listev</code><span>Liste ou message « vide » : ternaire + map + key</span></button><button type="button" class="rac" data-q="filt" title="filter : texte recherché ET choix d’un menu (« all » laisse tout passer)"><code>filt</code><span>filter : texte recherché ET choix d’un menu (« all » laisse tout passer)</span></button><button type="button" class="rac" data-q="tri" title="Trier une COPIE par ordre alphabétique"><code>tri</code><span>Trier une COPIE par ordre alphabétique</span></button><button type="button" class="rac" data-q="cnt" title="Compter les éléments qui vérifient une condition"><code>cnt</code><span>Compter les éléments qui vérifient une condition</span></button><button type="button" class="rac" data-q="somme" title="Additionner un champ numérique (null compte pour 0)"><code>somme</code><span>Additionner un champ numérique (null compte pour 0)</span></button></div><div class="rgrp"><div class="rtit">Modifier le state (dans App)</div><button type="button" class="rac" data-q="modif" title="Fonction qui modifie UN élément du state : map + copie { ...item }"><code>modif</code><span>Fonction qui modifie UN élément du state : map + copie { ...item }</span></button><button type="button" class="rac" data-q="ajout" title="Fonction qui ajoute EN TÊTE avec un nouveau numéro (plus grand id + 1)"><code>ajout</code><span>Fonction qui ajoute EN TÊTE avec un nouveau numéro (plus grand id + 1)</span></button><button type="button" class="rac" data-q="suppr" title="Fonction qui supprime un élément du state (filter)"><code>suppr</code><span>Fonction qui supprime un élément du state (filter)</span></button></div><div class="rgrp"><div class="rtit">Formulaires</div><button type="button" class="rac" data-q="inctl" title="Champ texte contrôlé dans son label"><code>inctl</code><span>Champ texte contrôlé dans son label</span></button><button type="button" class="rac" data-q="selctl" title="Menu déroulant contrôlé (valeur typée avec « as »)"><code>selctl</code><span>Menu déroulant contrôlé (valeur typée avec « as »)</span></button><button type="button" class="rac" data-q="chk" title="Case à cocher contrôlée (checked + event.target.checked)"><code>chk</code><span>Case à cocher contrôlée (checked + event.target.checked)</span></button></div><div class="rgrp"><div class="rtit">Routes</div><button type="button" class="rac" data-q="routes" title="Bloc Routes : accueil, fiche /chemin/:id, page introuvable"><code>routes</code><span>Bloc Routes : accueil, fiche /chemin/:id, page introuvable</span></button><button type="button" class="rac" data-q="route" title="Une Route"><code>route</code><span>Une Route</span></button><button type="button" class="rac" data-q="lnk" title="Link vers la fiche d’un élément : `/chemin/${item.id}`"><code>lnk</code><span>Link vers la fiche d’un élément : `/chemin/${item.id}`</span></button><button type="button" class="rac" data-q="nlnk" title="NavLink (classe active toute seule ; end = actif seulement sur l’adresse exacte)"><code>nlnk</code><span>NavLink (classe active toute seule ; end = actif seulement sur l’adresse exacte)</span></button><button type="button" class="rac" data-q="upar" title="Lire :id avec useParams puis retrouver l’élément (Number si l’id est un nombre)"><code>upar</code><span>Lire :id avec useParams puis retrouver l’élément (Number si l’id est un nombre)</span></button></div></div><h2>Toutes les fiches <small>clique sur un titre pour l’ouvrir · / ou Ctrl+K pour chercher</small></h2></section><article class="fiche ferme" id="install" data-titre="Installer avant le jour J (sur le PC de cours, avec réseau)" data-tags="installation installer avant git clone pull npm install raccourcis import settings hors ligne réseau node_modules"><header><h3>Installer avant le jour J (sur le PC de cours, avec réseau)</h3><span class="badge">Jour J</span></header><div class="corps"><ol><li>Récupérer le socle : <code>git clone https://github.com/gaetanana/SOCLE_REACT</code> dans ton dossier React (ou <code>git pull</code> s’il est déjà là).</li><li>Dans le dossier du socle : <code>npm install</code>, puis <code>npm run dev</code> et ouvre l’adresse affichée : une page vide, sans erreur dans la console (F12).</li><li>Raccourcis (une fois par PC) : File › Manage IDE Settings › Import Settings › <code>JourJ_Raccourcis_ImportSettings.zip</code>, coche <b>Live templates</b>, redémarre IntelliJ.</li><li>Test : crée <code>src/components/Test.tsx</code>, tape <code>rcomp</code> puis Tab. Le composant <code>Test</code> doit apparaître. Supprime le fichier.</li><li>Ouvre cette page et <code>COURS_REACT.html</code> dans le navigateur, mets-les en favori.</li></ol><div class="note"><b>Piège</b> · Sans réseau le jour J, <code>npm install</code> échoue. Garde une copie du socle <b>avec</b> son <code>node_modules</code>. En secours : copie le dossier <code>node_modules</code> de ton TP <code>bon_a_tirer_du_gonf</code>, il a exactement les mêmes versions que le socle.</div></div></article><article class="fiche ferme" id="projet" data-titre="Créer le projet de l’éval depuis le socle" data-tags="créer projet copier socle renommer style.css ressources data public npm run dev départ base de départ"><header><h3>Créer le projet de l’éval depuis le socle</h3><span class="badge">Jour J</span></header><div class="corps"><ol><li>Copie le dossier du socle (avec <code>node_modules</code>) et renomme-le comme demandé.</li><li>Dans <code>package.json</code>, change <code>"name"</code> (facultatif mais propre).</li><li>Colle le <code>style.css</code> du sujet <b>dans</b> <code>src/styles/style.css</code> (le socle l’importe déjà dans <code>main.tsx</code>). Si le sujet veut <code>src/style.css</code>, change juste l’import de <code>main.tsx</code>.</li><li>Les fichiers <code>.ts</code> fournis (données, stockage) → <code>src/data/</code>. Les <code>.json</code> à charger avec <code>fetch</code> → <code>public/data/</code>.</li><li><code>npm run dev</code>, ouvre l’adresse, F12 ouvert en permanence sur l’onglet Console.</li></ol><div class="tip">Le <code>BrowserRouter</code> est déjà dans <code>main.tsx</code> du socle : tu n’as rien à installer pour les routes. React Router 7 (sujets du prof) et 8 (socle) s’écrivent pareil : <code>import … from "react-router"</code>.</div></div></article><article class="fiche ferme" id="plan" data-titre="Méthode pour l’éval (E1 → E4 + bonus)" data-tags="plan méthode ordre étape vérifiez bonus temps dernier essai"><header><h3>Méthode pour l’éval (E1 → E4 + bonus)</h3><span class="badge">Jour J</span></header><div class="corps"><ol><li>Lis tout le sujet une fois, ouvre les résultats attendus (PDF) à côté.</li><li>Départ puis E1, E2, E3, E4 <b>dans l’ordre</b> : chaque étape s’appuie sur la précédente.</li><li>À la fin de chaque étape, fais exactement les gestes « Vérifiez » du sujet. Ça marche → étape suivante.</li><li>Rouge dans IntelliJ ou erreur en console : regarde la fiche « Erreurs → solution » avant de toucher au reste.</li><li>Les bonus seulement quand E4 tourne. Chacun est indépendant.</li></ol><div class="tw"><table><tr><th>Étape type</th><th>Ce qu’il faut</th><th>Fiches</th></tr><tr><td>E1 · afficher</td><td>type fourni, carte en props, <code>map</code> + <code>key</code>, ternaires de traduction</td><td><code>composant</code>, <code>liste</code>, <code>conditions</code></td></tr><tr><td>E2 · filtrer, valider</td><td>state dans App, fonction relayée jusqu’à la carte, recherche + menu, compteur</td><td><code>relais</code>, <code>modifier</code>, <code>filtrer</code>, <code>compter</code></td></tr><tr><td>E3 · ajouter, sauvegarder</td><td>formulaire contrôlé, ajout en tête, <code>useState(charger)</code> + <code>useEffect(sauver)</code></td><td><code>formulaire</code>, <code>ajouter</code>, <code>sauvegarde</code></td></tr><tr><td>E4 · routes</td><td><code>Routes</code>, <code>Link</code>, page fiche avec <code>useParams</code> + <code>Number</code>, page introuvable</td><td><code>routes</code>, <code>fiche</code>, <code>link</code></td></tr></table></div></div></article><article class="fiche ferme" id="enonce" data-titre="Phrase de l’énoncé → raccourci à taper" data-tags="énoncé phrase raccourci quoi taper correspondance sujet"><header><h3>Phrase de l’énoncé → raccourci à taper</h3><span class="badge">Jour J</span></header><div class="corps"><div class="tw"><table><tr><th>L’énoncé dit…</th><th>Tu tapes</th><th>Fiche</th></tr><tr><td>« Créez le composant X qui reçoit … en prop »</td><td><code>rcomp</code> (fichier vide)</td><td>Composant + props</td></tr><tr><td>« Affichez une liste de cartes », « utilisez le numéro comme clé »</td><td><code>mapk</code> ou <code>listev</code></td><td>Afficher une liste</td></tr><tr><td>« Traduisez review par À relire », « null doit afficher … »</td><td>ternaire <code>a === b ? … : …</code></td><td>Affichage conditionnel</td></tr><tr><td>« Valider / Rouvrir », « changer le statut »</td><td><code>modif</code> dans App, puis relais</td><td>Modifier un élément · Relayer une fonction</td></tr><tr><td>« Rechercher un titre », « filtrer par statut »</td><td><code>inctl</code> + <code>selctl</code> + <code>filt</code></td><td>Rechercher et filtrer</td></tr><tr><td>« Compteur À relire : X / Y »</td><td><code>cnt</code></td><td>Compter</td></tr><tr><td>« Trier par titre » (case à cocher)</td><td><code>chk</code> + <code>tri</code></td><td>Trier</td></tr><tr><td>« Total des exemplaires »</td><td><code>somme</code></td><td>Total</td></tr><tr><td>« Ajouter un dossier », « message si incomplet »</td><td><code>rform</code> (fichier) + <code>ajout</code> (dans App)</td><td>Formulaire d’ajout · Ajouter en tête</td></tr><tr><td>« Refusez un doublon »</td><td><code>find</code> sur les 2 champs nettoyés</td><td>Refuser un doublon</td></tr><tr><td>« Le retrouver au rechargement »</td><td><code>uload</code> / <code>usave</code> (ou le stockage fourni)</td><td>Sauvegarde localStorage</td></tr><tr><td>« Charger le fichier JSON », « pendant le chargement / échec / vide »</td><td><code>rcharge</code> (fichier) ou <code>ufetch</code></td><td>Charger un JSON</td></tr><tr><td>« Ouvrir sans cliquer »</td><td><code>ueff</code> / <code>ufetch</code> avec <code>[]</code></td><td>useEffect</td></tr><tr><td>« Associez / à … et /x/:id à … », « adresse inconnue »</td><td><code>routes</code></td><td>Routes</td></tr><tr><td>« Voir la fiche » (lien)</td><td><code>lnk</code></td><td>Link</td></tr><tr><td>« La fiche retrouve l’objet grâce au numéro de l’adresse »</td><td><code>rfiche</code> (fichier) ou <code>upar</code></td><td>Page fiche</td></tr><tr><td>« Le lien de la page affichée est mis en valeur »</td><td><code>nlnk</code></td><td>NavLink</td></tr><tr><td>« Sous-pages », « menu commun »</td><td><code>Outlet</code> + <code>index</code></td><td>Routes imbriquées</td></tr><tr><td>« Onglets »</td><td>state + <code>hidden</code></td><td>Onglets</td></tr></table></div></div></article><article class="fiche ferme" id="raccourcis" data-titre="Tous les raccourcis (live templates) : la liste complète" data-tags="raccourcis live templates liste tab abréviation ctrl j"><header><h3>Tous les raccourcis (live templates) : la liste complète</h3><span class="badge">Jour J</span></header><div class="corps"><p>Tape l’abréviation puis <b>Tab</b>. Tab passe à la case suivante, Entrée termine. <b>Ctrl+J</b> affiche la liste dans IntelliJ. Les <code>r…</code> remplissent un <b>fichier vide</b> (imports compris) ; les autres se tapent dans un composant. Import manquant après dépliage : <b>Alt+Entrée</b> sur le mot souligné.</p><div class="tw"><table><tr><th>Tape</th><th>Tu obtiens</th></tr><tr><td><code>rcomp</code></td><td>Composant : type des props + export default (nom = nom du fichier)</td></tr><tr><td><code>rfiche</code></td><td>Page fiche d’une route /chemin/:id : useParams + find + « introuvable »</td></tr><tr><td><code>rcharge</code></td><td>Panneau qui charge un JSON à l’ouverture : fetch + états chargement / vide / erreur</td></tr><tr><td><code>rform</code></td><td>Formulaire d’ajout : 2 champs contrôlés, trim, message d’erreur, onAdd(champ1, champ2)</td></tr><tr><td><code>ust</code></td><td>useState typé : const [x, setX] = useState&lt;Type&gt;(départ)</td></tr><tr><td><code>ueff</code></td><td>useEffect avec tableau de dépendances</td></tr><tr><td><code>ufetch</code></td><td>useEffect qui charge un JSON à l’ouverture (fetch + ok + json + try/catch)</td></tr><tr><td><code>usave</code></td><td>useEffect qui sauvegarde un state dans le localStorage à chaque changement</td></tr><tr><td><code>uload</code></td><td>Fonction qui relit le localStorage (à donner à useState sans parenthèses)</td></tr><tr><td><code>mapk</code></td><td>map dans le JSX, avec la key sur l’élément renvoyé</td></tr><tr><td><code>listev</code></td><td>Liste ou message « vide » : ternaire + map + key</td></tr><tr><td><code>filt</code></td><td>filter : texte recherché ET choix d’un menu (« all » laisse tout passer)</td></tr><tr><td><code>tri</code></td><td>Trier une COPIE par ordre alphabétique</td></tr><tr><td><code>cnt</code></td><td>Compter les éléments qui vérifient une condition</td></tr><tr><td><code>somme</code></td><td>Additionner un champ numérique (null compte pour 0)</td></tr><tr><td><code>modif</code></td><td>Fonction qui modifie UN élément du state : map + copie { ...item }</td></tr><tr><td><code>ajout</code></td><td>Fonction qui ajoute EN TÊTE avec un nouveau numéro (plus grand id + 1)</td></tr><tr><td><code>suppr</code></td><td>Fonction qui supprime un élément du state (filter)</td></tr><tr><td><code>inctl</code></td><td>Champ texte contrôlé dans son label</td></tr><tr><td><code>selctl</code></td><td>Menu déroulant contrôlé (valeur typée avec « as »)</td></tr><tr><td><code>chk</code></td><td>Case à cocher contrôlée (checked + event.target.checked)</td></tr><tr><td><code>routes</code></td><td>Bloc Routes : accueil, fiche /chemin/:id, page introuvable</td></tr><tr><td><code>route</code></td><td>Une Route</td></tr><tr><td><code>lnk</code></td><td>Link vers la fiche d’un élément : <code>/chemin/${item.id}</code></td></tr><tr><td><code>nlnk</code></td><td>NavLink (classe active toute seule ; end = actif seulement sur l’adresse exacte)</td></tr><tr><td><code>upar</code></td><td>Lire :id avec useParams puis retrouver l’élément (Number si l’id est un nombre)</td></tr></table></div></div></article><article class="fiche ferme" id="composant" data-titre="Composant + props typées" data-tags="composant props type props export default import rcomp carte card"><header><h3>Composant + props typées</h3><span class="badge">Bases</span></header><div class="corps"><p class="quand">Raccourci : <b><code>rcomp</code></b></p><p>Un composant = une fonction avec une majuscule qui renvoie du JSX. Ses paramètres arrivent dans <code>props</code>, décrits par un type <code>XxxProps</code>. Le parent les écrit comme des attributs. <b>Le nom avant le <code>=</code> chez le parent = le nom dans le type de l’enfant.</b></p><div class="code"><div class="ch"><span>src/components/ItemCard.tsx</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> {Link} <span class="k">from</span> <span class="s">"react-router"</span>;
+<span class="k">import</span> <span class="k">type</span> {Item} <span class="k">from</span> <span class="s">"../data/items.ts"</span>;
+
+<span class="k">type</span> ItemCardProps = {
+    item: Item
+    onBasculer: (id: number) =&gt; void
+}
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> ItemCard(props: ItemCardProps) {
+    <span class="k">return</span> (
+        &lt;&gt;
+            &lt;div&gt;
+                &lt;p className=<span class="s">"reference"</span>&gt;N° {props.item.id}&lt;/p&gt;
+                &lt;h3&gt;{props.item.nom}&lt;/h3&gt;
+                &lt;p className=<span class="s">"client"</span>&gt;{props.item.client}&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;p className=<span class="s">"copies"</span>&gt;
+                {props.item.quantite === <span class="k">null</span> ? <span class="s">'Quantité à confirmer'</span> : <span class="s">`${props.item.quantite} ex.`</span>}
+            &lt;/p&gt;
+            &lt;span className={<span class="s">`badge ${props.item.statut}`</span>}&gt;
+                {props.item.statut === <span class="s">'approved'</span> ? <span class="s">'Validé'</span> : <span class="s">'À relire'</span>}
+            &lt;/span&gt;
+            &lt;div className=<span class="s">"actions"</span>&gt;
+                &lt;button <span class="k">type</span>=<span class="s">"button"</span> onClick={() =&gt; props.onBasculer(props.item.id)}&gt;
+                    {props.item.statut === <span class="s">'approved'</span> ? <span class="s">'Rouvrir'</span> : <span class="s">'Valider'</span>}
+                &lt;/button&gt;
+                &lt;Link to={<span class="s">`/items/${props.item.id}`</span>}&gt;Voir la fiche&lt;/Link&gt;
+            &lt;/div&gt;
+        &lt;/&gt;
+    )
+}</code></pre></div><div class="code"><div class="ch"><span>Utilisation (dans une page)</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> ItemCard <span class="k">from</span> <span class="s">"../components/ItemCard.tsx"</span>;
+
+&lt;li key={item.id} className=<span class="s">"card"</span>&gt;
+    &lt;ItemCard item={item} onBasculer={props.onBasculer}/&gt;
+&lt;/li&gt;</code></pre></div><div class="note"><b>Piège</b> · <code>function Carte(item: Item)</code> veut dire « mes props SONT un Item » : préfère <code>props: { item: Item }</code> et <code>&lt;Carte item={item} /&gt;</code>.</div></div></article><article class="fiche ferme" id="jsx" data-titre="Règles du JSX (className, style, fragment, accolades)" data-tags="jsx classname class style fragment accolades expression instruction balise fermée"><header><h3>Règles du JSX (className, style, fragment, accolades)</h3><span class="badge">Bases</span></header><div class="corps"><div class="tw"><table><tr><th>HTML</th><th>JSX</th></tr><tr><td><code>class="carte"</code></td><td><code>className="carte"</code></td></tr><tr><td><code>style="color: red"</code></td><td><code>style={{ color: 'red', fontWeight: 'bold' }}</code></td></tr><tr><td><code>&lt;img src="x"&gt;</code></td><td><code>&lt;img src="/x.png" alt="…" /&gt;</code> (balise fermée, fichier de <code>public/</code> sans <code>public</code>)</td></tr><tr><td><code>for="champ"</code></td><td><code>htmlFor="champ"</code></td></tr><tr><td>deux éléments côte à côte</td><td>un seul parent : <code>&lt;&gt;…&lt;/&gt;</code> (fragment)</td></tr></table></div><p>Entre <code>{ }</code> : une <b>expression</b> (une valeur : variable, calcul, ternaire, <code>map</code>). Jamais d’instruction (<code>if</code>, <code>for</code>) : fais-les avant le <code>return</code>.</p><div class="code"><div class="ch"><span>Classe qui dépend d’une valeur</span><button class="cp" type="button">Copier</button></div><pre><code>&lt;span className={<span class="s">`badge ${props.item.statut}`</span>}&gt;…&lt;/span&gt;</code></pre></div></div></article><article class="fiche ferme" id="types" data-titre="Types TypeScript : union, null, undefined, as, ??" data-tags="type union null undefined import type as nullish ?? optionnel interface"><header><h3>Types TypeScript : union, null, undefined, as, ??</h3><span class="badge">Bases</span></header><div class="corps"><div class="code"><div class="ch"><span>src/data/items.ts</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">export</span> <span class="k">type</span> Statut = <span class="s">'review'</span> | <span class="s">'approved'</span>
+
+<span class="k">export</span> <span class="k">type</span> Item = {
+    id: number
+    nom: string
+    client: string
+    quantite: number | <span class="k">null</span>
+    statut: Statut
+}
+
+<span class="k">export</span> <span class="k">const</span> itemsDeDepart: Item[] = [
+    {id: 101, nom: <span class="s">'Atlas des marées'</span>, client: <span class="s">'Musée du large'</span>, quantite: 400, statut: <span class="s">'review'</span>},
+    {id: 102, nom: <span class="s">'Saison de chambre'</span>, client: <span class="s">'Ensemble Orée'</span>, quantite: <span class="k">null</span>, statut: <span class="s">'approved'</span>},
+    {id: 103, nom: <span class="s">'Herbiers de nuit'</span>, client: <span class="s">'Jardin des Serres'</span>, quantite: 300, statut: <span class="s">'review'</span>},
+]</code></pre></div><div class="tw"><table><tr><th>Écriture</th><th>Sens</th></tr><tr><td><code>'review' | 'approved'</code></td><td>union : seulement ces valeurs</td></tr><tr><td><code>number | null</code></td><td>un nombre, ou « pas encore connu » (<code>null</code>)</td></tr><tr><td><code>Item | undefined</code></td><td>ce que renvoie <code>find</code> : il faut tester avant de lire <code>.nom</code></td></tr><tr><td><code>import type {Item} from …</code></td><td>importe seulement le type</td></tr><tr><td><code>event.target.value as Filtre</code></td><td>dire à TS que le texte est une des valeurs de l’union</td></tr><tr><td><code>liste.find(…) ?? liste[0]</code></td><td><code>??</code> : valeur de secours si à gauche c’est <code>null</code> ou <code>undefined</code></td></tr></table></div></div></article><article class="fiche ferme" id="conditions" data-titre="Affichage conditionnel : ternaire, &amp;&amp;, retour anticipé" data-tags="conditionnel ternaire &amp;&amp; retour anticipé if null afficher masquer traduire statut badge"><header><h3>Affichage conditionnel : ternaire, &amp;&amp;, retour anticipé</h3><span class="badge">Bases</span></header><div class="corps"><div class="code"><div class="ch"><span>Les 3 formes</span><button class="cp" type="button">Copier</button></div><pre><code><span class="c">// 1. l'un OU l'autre : ternaire</span>
+{props.item.statut === <span class="s">'approved'</span> ? <span class="s">'Validé'</span> : <span class="s">'À relire'</span>}
+{props.item.quantite === <span class="k">null</span> ? <span class="s">'Quantité à confirmer'</span> : <span class="s">`${props.item.quantite} ex.`</span>}
+
+<span class="c">// 2. affiché OU rien : &amp;&amp;</span>
+{erreur !== <span class="s">''</span> &amp;&amp; &lt;p className=<span class="s">"error"</span>&gt;{erreur}&lt;/p&gt;}
+
+<span class="c">// 3. retour anticipé, AVANT le return principal</span>
+<span class="k">if</span> (item === <span class="k">undefined</span>) {
+    <span class="k">return</span> &lt;p&gt;Introuvable&lt;/p&gt;
+}</code></pre></div><div class="note"><b>Piège</b> · <code>{nombre &amp;&amp; &lt;p/&gt;}</code> avec <code>nombre = 0</code> affiche « 0 ». Écris une vraie condition : <code>{nombre &gt; 0 &amp;&amp; …}</code>.</div></div></article><article class="fiche ferme" id="liste" data-titre="Afficher une liste : map + key (+ message si vide)" data-tags="map key liste cartes boucle tableau vide each child unique key mapk listev li ul"><header><h3>Afficher une liste : map + key (+ message si vide)</h3><span class="badge">Bases</span></header><div class="corps"><p class="quand">Raccourci : <b><code>mapk</code></b> · <b><code>listev</code></b></p><div class="code"><div class="ch"><span>Liste ou message « vide »</span><button class="cp" type="button">Copier</button></div><pre><code>{visibles.length === 0 ? (
+    &lt;p className=<span class="s">"empty"</span>&gt;Aucun élément ne correspond.&lt;/p&gt;
+) : (
+    &lt;ul className=<span class="s">"cards"</span>&gt;
+        {visibles.map((item) =&gt; (
+            &lt;li key={item.id} className=<span class="s">"card"</span>&gt;
+                &lt;ItemCard item={item} onBasculer={props.onBasculer}/&gt;
+            &lt;/li&gt;
+        ))}
+    &lt;/ul&gt;
+)}</code></pre></div><p>La <code>key</code> va sur l’élément <b>renvoyé par le <code>map</code></b> (ici le <code>li</code>), avec un identifiant stable (<code>id</code>, <code>slug</code>), pas l’index.</p><div class="note"><b>Piège</b> · <code>map((item) =&gt; { &lt;li&gt;…&lt;/li&gt; })</code> avec des accolades n’affiche rien : il faut des parenthèses <code>(…)</code> ou <code>return</code>.</div></div></article><article class="fiche ferme" id="evenements" data-titre="Événements : onClick avec un argument" data-tags="onclick événement clic bouton fonction argument appeler too many re-renders"><header><h3>Événements : onClick avec un argument</h3><span class="badge">Bases</span></header><div class="corps"><div class="tw"><table><tr><th>Écriture</th><th>Effet</th></tr><tr><td><code>onClick={() =&gt; props.onBasculer(props.item.id)}</code></td><td>✅ appelée au clic avec l’id</td></tr><tr><td><code>onClick={props.onBasculer(props.item.id)}</code></td><td>❌ appelée pendant l’affichage (boucle « Too many re-renders »)</td></tr><tr><td><code>onClick={handleClick}</code></td><td>✅ si la fonction n’a pas besoin d’argument</td></tr></table></div><div class="note"><b>Piège</b> · Dans un <code>&lt;form&gt;</code>, un <code>&lt;button&gt;</code> sans type envoie le formulaire. Mets <code>type="button"</code> sur les autres boutons.</div></div></article><article class="fiche ferme" id="onglets" data-titre="Onglets : un seul state + hidden" data-tags="onglets tabs onglet tab hidden aria-selected panneau musée donjon"><header><h3>Onglets : un seul state + hidden</h3><span class="badge">Bases</span></header><div class="corps"><p>Un state garde l’onglet actif ; chaque panneau est masqué avec <code>hidden</code> quand ce n’est pas le sien.</p><div class="code"><div class="ch"><span>src/components/Onglets.tsx</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> {useState} <span class="k">from</span> <span class="s">"react"</span>;
+
+<span class="k">type</span> Onglet = <span class="s">'liste'</span> | <span class="s">'stats'</span>
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> Onglets() {
+    <span class="k">const</span> [actif, setActif] = useState&lt;Onglet&gt;(<span class="s">'liste'</span>);
+
+    <span class="k">return</span> (
+        &lt;section&gt;
+            &lt;div role=<span class="s">"tablist"</span>&gt;
+                &lt;button <span class="k">type</span>=<span class="s">"button"</span> role=<span class="s">"tab"</span> aria-selected={actif === <span class="s">'liste'</span>} onClick={() =&gt; setActif(<span class="s">'liste'</span>)}&gt;
+                    Liste
+                &lt;/button&gt;
+                &lt;button <span class="k">type</span>=<span class="s">"button"</span> role=<span class="s">"tab"</span> aria-selected={actif === <span class="s">'stats'</span>} onClick={() =&gt; setActif(<span class="s">'stats'</span>)}&gt;
+                    Statistiques
+                &lt;/button&gt;
+            &lt;/div&gt;
+            &lt;div role=<span class="s">"tabpanel"</span> hidden={actif !== <span class="s">'liste'</span>}&gt;Contenu de la liste&lt;/div&gt;
+            &lt;div role=<span class="s">"tabpanel"</span> hidden={actif !== <span class="s">'stats'</span>}&gt;Contenu des statistiques&lt;/div&gt;
+        &lt;/section&gt;
+    )
+}</code></pre></div></div></article><article class="fiche ferme" id="children" data-titre="Cadre commun : la prop children" data-tags="children reactnode cadre panel encart contenu entre les balises"><header><h3>Cadre commun : la prop children</h3><span class="badge">Bases</span></header><div class="corps"><p><code>children</code> = tout ce qui est écrit <b>entre</b> <code>&lt;Cadre&gt;</code> et <code>&lt;/Cadre&gt;</code>. Type : <code>ReactNode</code>.</p><div class="code"><div class="ch"><span>src/components/Cadre.tsx</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> <span class="k">type</span> {ReactNode} <span class="k">from</span> <span class="s">"react"</span>;
+
+<span class="k">type</span> CadreProps = {
+    titre: string
+    children: ReactNode
+}
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> Cadre(props: CadreProps) {
+    <span class="k">return</span> (
+        &lt;section className=<span class="s">"panel"</span>&gt;
+            &lt;h2&gt;{props.titre}&lt;/h2&gt;
+            {props.children}
+        &lt;/section&gt;
+    )
+}</code></pre></div><div class="code"><div class="ch"><span>Utilisation</span><button class="cp" type="button">Copier</button></div><pre><code>&lt;Cadre titre=<span class="s">"Outils"</span>&gt;
+    &lt;Onglets/&gt;
+&lt;/Cadre&gt;</code></pre></div></div></article><article class="fiche ferme" id="state" data-titre="useState : mémoire, valeur dérivée, prev =&gt;" data-tags="usestate state état setter valeur dérivée prev ancien ust"><header><h3>useState : mémoire, valeur dérivée, prev =&gt;</h3><span class="badge">State</span></header><div class="corps"><p class="quand">Raccourci : <b><code>ust</code></b></p><div class="code"><div class="ch"><span>Dans le composant</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">const</span> [recherche, setRecherche] = useState(<span class="s">''</span>);
+<span class="k">const</span> [filtre, setFiltre] = useState&lt;Filtre&gt;(<span class="s">'all'</span>);
+<span class="k">const</span> [items, setItems] = useState&lt;Item[]&gt;(chargerItems);   <span class="c">// fonction SANS () : appelée une fois</span>
+
+<span class="c">// Valeur DÉRIVÉE : calculée à chaque rendu, jamais dans un state</span>
+<span class="k">const</span> nbARelire = items.filter((item) =&gt; item.statut === <span class="s">'review'</span>).length;
+
+<span class="c">// Nouvelle valeur qui dépend de l'ancienne</span>
+setDemande((ancienne) =&gt; ancienne + 1);</code></pre></div><ul><li>Ce qu’on <b>modifie</b> (valider, ajouter) vit dans <code>App</code> ; ce qui sert seulement à <b>filtrer l’affichage</b> vit dans la page.</li><li>Garde l’<code>id</code> choisi dans le state, retrouve l’objet avec <code>find</code>.</li></ul></div></article><article class="fiche ferme" id="relais" data-titre="Relayer une fonction sur 3 niveaux (App → page → carte)" data-tags="remonter état relais fonction prop onchange descendre app page carte props onclick parent enfant"><header><h3>Relayer une fonction sur 3 niveaux (App → page → carte)</h3><span class="badge">State</span></header><div class="corps"><div class="tw"><table><tr><th>Fichier</th><th>Rôle</th><th>Ce qu’il écrit</th></tr><tr><td><code>App.tsx</code></td><td><b>possède</b> (il a le state)</td><td><code>function basculer(id: number) {…}</code> puis <code>&lt;ListePage onBasculer={basculer} /&gt;</code></td></tr><tr><td><code>ListePage.tsx</code></td><td><b>relaie</b> sans parenthèses</td><td>type : <code>onBasculer: (id: number) =&gt; void</code> ; JSX : <code>&lt;ItemCard onBasculer={props.onBasculer} /&gt;</code></td></tr><tr><td><code>ItemCard.tsx</code></td><td><b>appelle</b> au clic</td><td>type : <code>onBasculer: (id: number) =&gt; void</code> ; JSX : <code>onClick={() =&gt; props.onBasculer(props.item.id)}</code></td></tr></table></div><div class="note"><b>Piège</b> · <code>onBasculer={props.onBasculer(item.id)}</code> dans la page : la fonction est <b>appelée</b> au lieu d’être transmise.</div></div></article><article class="fiche ferme" id="modifier" data-titre="Modifier un élément du state : map + { ...item }" data-tags="modifier changer statut valider rouvrir basculer map spread copie immutabilité modif"><header><h3>Modifier un élément du state : map + { ...item }</h3><span class="badge">State</span></header><div class="corps"><p class="quand">Raccourci : <b><code>modif</code></b></p><div class="code"><div class="ch"><span>Dans App.tsx</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">function</span> basculer(id: number) {
+    setItems((avant) =&gt; avant.map((item) =&gt;
+        item.id === id
+            ? {...item, statut: item.statut === <span class="s">'review'</span> ? <span class="s">'approved'</span> : <span class="s">'review'</span>}
+            : item
+    ));
+}</code></pre></div><div class="note"><b>Piège</b> · Une flèche qui renvoie directement un objet prend des <b>parenthèses</b> : <code>(item) =&gt; ({ ...item })</code>. Sans elles, <code>{ }</code> est pris pour un bloc.</div><div class="tip">Jamais <code>items.push(x)</code> ni <code>item.statut = …</code> : on fabrique un nouveau tableau, sinon React ne réaffiche rien.</div></div></article><article class="fiche ferme" id="ajouter" data-titre="Ajouter en tête avec un nouveau numéro" data-tags="ajouter ajout nouveau numéro id math.max en tête début spread null ajout"><header><h3>Ajouter en tête avec un nouveau numéro</h3><span class="badge">State</span></header><div class="corps"><p class="quand">Raccourci : <b><code>ajout</code></b></p><div class="code"><div class="ch"><span>Dans App.tsx</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">function</span> ajouter(nom: string, client: string) {
+    <span class="k">const</span> nouvelId = items.length &gt; 0 ? Math.max(...items.map((item) =&gt; item.id)) + 1 : 101;
+    <span class="k">const</span> nouveau: Item = {id: nouvelId, nom, client, quantite: <span class="k">null</span>, statut: <span class="s">'review'</span>};
+    setItems([nouveau, ...items]);    <span class="c">// en tête ; [...items, nouveau] = à la fin</span>
+}</code></pre></div><ul><li><code>Math.max()</code> sur une liste vide vaut <code>-Infinity</code> : d’où la valeur de départ (101 dans Bon à tirer).</li><li>« Pas encore connu » = <code>null</code>, jamais <code>0</code> ni <code>''</code> (une vérification de chargement peut refuser <code>0</code>).</li></ul></div></article><article class="fiche ferme" id="supprimer" data-titre="Supprimer un élément" data-tags="supprimer retirer enlever filter suppr"><header><h3>Supprimer un élément</h3><span class="badge">State</span></header><div class="corps"><p class="quand">Raccourci : <b><code>suppr</code></b></p><div class="code"><div class="ch"><span>Dans App.tsx</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">function</span> supprimer(id: number) {
+    setItems((avant) =&gt; avant.filter((item) =&gt; item.id !== id));
+}</code></pre></div></div></article><article class="fiche ferme" id="doublon" data-titre="Refuser un doublon (deux champs, sans majuscules ni espaces)" data-tags="doublon existe déjà unique refuser find trim tolowercase bonus"><header><h3>Refuser un doublon (deux champs, sans majuscules ni espaces)</h3><span class="badge">State</span></header><div class="corps"><div class="code"><div class="ch"><span>Dans App.tsx : ajouter renvoie true / false</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">function</span> ajouter(nom: string, client: string): boolean {
+    <span class="k">const</span> existeDeja = items.find((item) =&gt;
+        item.nom.trim().toLowerCase() === nom.trim().toLowerCase()
+        &amp;&amp; item.client.trim().toLowerCase() === client.trim().toLowerCase()
+    );
+    <span class="k">if</span> (existeDeja !== <span class="k">undefined</span>) <span class="k">return</span> <span class="k">false</span>;
+    <span class="c">// … création + setItems comme dans « Ajouter en tête »</span>
+    <span class="k">return</span> <span class="k">true</span>;
+}</code></pre></div><p>Dans le formulaire, la prop devient <code>onAdd: (nom: string, client: string) =&gt; boolean</code>. Si elle renvoie <code>false</code> : message d’erreur et on <b>ne vide pas</b> les champs.</p></div></article><article class="fiche ferme" id="formulaire" data-titre="Formulaire d’ajout complet (contrôlé, trim, message, Entrée)" data-tags="formulaire form onsubmit preventdefault submit submitevent erreur message incomplet vider champs rform ajout"><header><h3>Formulaire d’ajout complet (contrôlé, trim, message, Entrée)</h3><span class="badge">Formulaires</span></header><div class="corps"><p class="quand">Raccourci : <b><code>rform</code></b></p><div class="code"><div class="ch"><span>src/components/ItemForm.tsx</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> {useState} <span class="k">from</span> <span class="s">"react"</span>;
+<span class="k">import</span> <span class="k">type</span> {SubmitEvent} <span class="k">from</span> <span class="s">"react"</span>;
+
+<span class="k">type</span> ItemFormProps = {
+    onAdd: (nom: string, client: string) =&gt; boolean
+}
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> ItemForm(props: ItemFormProps) {
+    <span class="k">const</span> [nom, setNom] = useState(<span class="s">''</span>);
+    <span class="k">const</span> [client, setClient] = useState(<span class="s">''</span>);
+    <span class="k">const</span> [erreur, setErreur] = useState(<span class="s">''</span>);
+
+    <span class="k">function</span> handleSubmit(event: SubmitEvent&lt;HTMLFormElement&gt;) {
+        event.preventDefault();
+        <span class="k">const</span> nomPropre = nom.trim();
+        <span class="k">const</span> clientPropre = client.trim();
+        <span class="k">if</span> (nomPropre === <span class="s">''</span> || clientPropre === <span class="s">''</span>) {
+            setErreur(<span class="s">'Renseignez le nom et le client.'</span>);
+            <span class="k">return</span>;
+        }
+        <span class="k">const</span> ajoute = props.onAdd(nomPropre, clientPropre);
+        <span class="k">if</span> (!ajoute) {
+            setErreur(<span class="s">'Cet élément existe déjà pour ce client.'</span>);
+            <span class="k">return</span>;
+        }
+        setNom(<span class="s">''</span>);
+        setClient(<span class="s">''</span>);
+        setErreur(<span class="s">''</span>);
+    }
+
+    <span class="k">return</span> (
+        &lt;form className=<span class="s">"entry"</span> onSubmit={handleSubmit}&gt;
+            &lt;label&gt;
+                Nom
+                &lt;input value={nom} onChange={(event) =&gt; setNom(event.target.value)}/&gt;
+            &lt;/label&gt;
+            &lt;label&gt;
+                Client
+                &lt;input value={client} onChange={(event) =&gt; setClient(event.target.value)}/&gt;
+            &lt;/label&gt;
+            &lt;button className=<span class="s">"primary"</span> <span class="k">type</span>=<span class="s">"submit"</span>&gt;Ajouter&lt;/button&gt;
+            {erreur !== <span class="s">''</span> &amp;&amp; &lt;p className=<span class="s">"error"</span> role=<span class="s">"alert"</span>&gt;{erreur}&lt;/p&gt;}
+        &lt;/form&gt;
+    )
+}</code></pre></div><div class="note"><b>Piège</b> · <code>import type {SubmitEvent} from "react"</code> est obligatoire, sinon erreur « SubmitEvent is not generic ».</div></div></article><article class="fiche ferme" id="champ" data-titre="Champ texte contrôlé dans son label" data-tags="input champ texte contrôlé value onchange label recherche inctl"><header><h3>Champ texte contrôlé dans son label</h3><span class="badge">Formulaires</span></header><div class="corps"><p class="quand">Raccourci : <b><code>inctl</code></b></p><div class="code"><div class="ch"><span>JSX</span><button class="cp" type="button">Copier</button></div><pre><code>&lt;label&gt;
+    Rechercher un nom
+    &lt;input <span class="k">type</span>=<span class="s">"search"</span> value={recherche} onChange={(event) =&gt; setRecherche(event.target.value)}/&gt;
+&lt;/label&gt;</code></pre></div><div class="note"><b>Piège</b> · <code>value</code> sans <code>onChange</code> = champ bloqué. <code>onChange</code> sans <code>value</code> = impossible de vider le champ après l’ajout.</div></div></article><article class="fiche ferme" id="select" data-titre="Menu déroulant contrôlé (select + union)" data-tags="select option menu déroulant statut filtre as selctl"><header><h3>Menu déroulant contrôlé (select + union)</h3><span class="badge">Formulaires</span></header><div class="corps"><p class="quand">Raccourci : <b><code>selctl</code></b></p><div class="code"><div class="ch"><span>Dans le composant</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">type</span> Filtre = <span class="s">'all'</span> | <span class="s">'review'</span> | <span class="s">'approved'</span>
+
+<span class="k">const</span> [filtre, setFiltre] = useState&lt;Filtre&gt;(<span class="s">'all'</span>);
+
+&lt;label&gt;
+    Statut
+    &lt;select value={filtre} onChange={(event) =&gt; setFiltre(event.target.value <span class="k">as</span> Filtre)}&gt;
+        &lt;option value=<span class="s">"all"</span>&gt;Tous&lt;/option&gt;
+        &lt;option value=<span class="s">"review"</span>&gt;À relire&lt;/option&gt;
+        &lt;option value=<span class="s">"approved"</span>&gt;Validés&lt;/option&gt;
+    &lt;/select&gt;
+&lt;/label&gt;</code></pre></div></div></article><article class="fiche ferme" id="checkbox" data-titre="Case à cocher contrôlée" data-tags="checkbox case à cocher checked boolean chk trier"><header><h3>Case à cocher contrôlée</h3><span class="badge">Formulaires</span></header><div class="corps"><p class="quand">Raccourci : <b><code>chk</code></b></p><div class="code"><div class="ch"><span>Dans le composant</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">const</span> [trier, setTrier] = useState(<span class="k">false</span>);
+
+&lt;label&gt;
+    &lt;input <span class="k">type</span>=<span class="s">"checkbox"</span> checked={trier} onChange={(event) =&gt; setTrier(event.target.checked)}/&gt;
+    Trier par nom
+&lt;/label&gt;</code></pre></div></div></article><article class="fiche ferme" id="filtrer" data-titre="Rechercher par texte + filtrer par menu (filter)" data-tags="filtrer filter recherche rechercher includes tolowercase trim statut menu all filt"><header><h3>Rechercher par texte + filtrer par menu (filter)</h3><span class="badge">Listes</span></header><div class="corps"><p class="quand">Raccourci : <b><code>filt</code></b></p><div class="code"><div class="ch"><span>Dans la page, avant le return</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">const</span> texte = recherche.trim().toLowerCase();
+<span class="k">const</span> filtres = props.items.filter((item) =&gt; {
+    <span class="k">const</span> texteOk = item.nom.toLowerCase().includes(texte);
+    <span class="k">const</span> menuOk = filtre === <span class="s">'all'</span> || item.statut === filtre;
+    <span class="k">return</span> texteOk &amp;&amp; menuOk;
+});</code></pre></div><div class="note"><b>Piège</b> · Accolades sans <code>return</code> → liste <b>toujours vide</b>. <code>return item</code> au lieu d’un vrai/faux → <b>rien n’est filtré</b>.</div><div class="tip">On filtre une <b>copie calculée</b> ; le state (la liste complète) ne change jamais.</div></div></article><article class="fiche ferme" id="trier" data-titre="Trier une copie (+ case « Trier »)" data-tags="trier tri sort localecompare alphabétique copie case cocher ordre switch tri"><header><h3>Trier une copie (+ case « Trier »)</h3><span class="badge">Listes</span></header><div class="corps"><p class="quand">Raccourci : <b><code>tri</code></b></p><div class="code"><div class="ch"><span>Dans la page</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">const</span> visibles = trier
+    ? [...filtres].sort((a, b) =&gt; a.nom.localeCompare(b.nom))
+    : filtres;</code></pre></div><div class="code"><div class="ch"><span>Plusieurs ordres (switch)</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">let</span> tries = [...filtres];
+<span class="k">switch</span> (ordre) {
+    <span class="k">case</span> <span class="s">'az'</span>:
+        tries = tries.sort((a, b) =&gt; a.nom.localeCompare(b.nom));
+        <span class="k">break</span>;
+    <span class="k">case</span> <span class="s">'za'</span>:
+        tries = tries.sort((a, b) =&gt; b.nom.localeCompare(a.nom));
+        <span class="k">break</span>;
+}</code></pre></div><div class="note"><b>Piège</b> · <code>sort</code> modifie le tableau sur place : toujours <code>[...liste].sort(…)</code>.</div></div></article><article class="fiche ferme" id="compter" data-titre="Compter (compteur « X / Y »)" data-tags="compter compteur count length filter nombre à relire"><header><h3>Compter (compteur « X / Y »)</h3><span class="badge">Listes</span></header><div class="corps"><p class="quand">Raccourci : <b><code>cnt</code></b></p><div class="code"><div class="ch"><span>Sur la liste COMPLÈTE (pas filtrée)</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">const</span> nbARelire = props.items.filter((item) =&gt; item.statut === <span class="s">'review'</span>).length;
+
+&lt;p className=<span class="s">"count"</span>&gt;À relire : {nbARelire} / {props.items.length}&lt;/p&gt;</code></pre></div></div></article><article class="fiche ferme" id="total" data-titre="Total d’un champ (null compte pour 0)" data-tags="total somme additionner exemplaires quantité null boucle for of somme"><header><h3>Total d’un champ (null compte pour 0)</h3><span class="badge">Listes</span></header><div class="corps"><p class="quand">Raccourci : <b><code>somme</code></b></p><div class="code"><div class="ch"><span>Dans App.tsx (registre complet, ne bouge pas avec les filtres)</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">let</span> total = 0;
+<span class="k">for</span> (<span class="k">const</span> item <span class="k">of</span> items) {
+    <span class="k">if</span> (item.quantite !== <span class="k">null</span>) {
+        total += item.quantite;
+    }
+}</code></pre></div></div></article><article class="fiche ferme" id="effet" data-titre="useEffect : quand il se relance" data-tags="useeffect effet dépendances tableau [] ouvrir sans cliquer après affichage ueff"><header><h3>useEffect : quand il se relance</h3><span class="badge">Données</span></header><div class="corps"><p class="quand">Raccourci : <b><code>ueff</code></b></p><div class="tw"><table><tr><th>Écriture</th><th>Se relance</th></tr><tr><td><code>useEffect(f, [items])</code></td><td>après le 1er affichage, puis à chaque changement de <code>items</code></td></tr><tr><td><code>useEffect(f, [])</code></td><td>une seule fois, à l’ouverture</td></tr><tr><td><code>useEffect(f)</code></td><td>après chaque affichage (à éviter)</td></tr></table></div><div class="note"><b>Piège</b> · La fonction donnée à <code>useEffect</code> ne peut pas être <code>async</code> : crée la fonction <code>async</code> <b>dedans</b> et appelle-la.</div></div></article><article class="fiche ferme" id="sauvegarde" data-titre="Sauvegarde localStorage : retrouver après F5" data-tags="localstorage sauvegarde sauvegarder recharger f5 rechargement json stringify parse uload usave cansave removeitem"><header><h3>Sauvegarde localStorage : retrouver après F5</h3><span class="badge">Données</span></header><div class="corps"><p class="quand">Raccourci : <b><code>uload</code></b> · <b><code>usave</code></b></p><div class="code"><div class="ch"><span>src/data/storage.ts (si le sujet ne le fournit pas)</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> {itemsDeDepart, <span class="k">type</span> Item} <span class="k">from</span> <span class="s">"./items.ts"</span>;
+
+<span class="k">const</span> CLE = <span class="s">'registre-v1'</span>;
+
+<span class="k">function</span> estItem(x: Item): boolean {
+    <span class="k">return</span> <span class="k">typeof</span> x.id === <span class="s">'number'</span>
+        &amp;&amp; <span class="k">typeof</span> x.nom === <span class="s">'string'</span>
+        &amp;&amp; <span class="k">typeof</span> x.client === <span class="s">'string'</span>
+        &amp;&amp; (x.quantite === <span class="k">null</span> || (<span class="k">typeof</span> x.quantite === <span class="s">'number'</span> &amp;&amp; x.quantite &gt; 0))
+        &amp;&amp; (x.statut === <span class="s">'review'</span> || x.statut === <span class="s">'approved'</span>);
+}
+
+<span class="k">export</span> <span class="k">function</span> chargerItems(): Item[] {
+    <span class="k">try</span> {
+        <span class="k">const</span> texte = localStorage.getItem(CLE);
+        <span class="k">if</span> (texte === <span class="k">null</span>) <span class="k">return</span> itemsDeDepart;
+        <span class="k">const</span> data: Item[] = JSON.parse(texte);
+        <span class="k">if</span> (!Array.isArray(data) || !data.every(estItem)) <span class="k">return</span> itemsDeDepart;
+        <span class="k">return</span> data;
+    } <span class="k">catch</span> {
+        <span class="k">return</span> itemsDeDepart;
+    }
+}
+
+<span class="k">export</span> <span class="k">function</span> sauverItems(items: Item[], setCanSave: (ok: boolean) =&gt; void): void {
+    <span class="k">try</span> {
+        localStorage.setItem(CLE, JSON.stringify(items));
+        setCanSave(<span class="k">true</span>);
+    } <span class="k">catch</span> {
+        setCanSave(<span class="k">false</span>);
+    }
+}</code></pre></div><div class="code"><div class="ch"><span>Dans App.tsx</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">const</span> [items, setItems] = useState&lt;Item[]&gt;(chargerItems);   <span class="c">// SANS () : lu une fois</span>
+<span class="k">const</span> [canSave, setCanSave] = useState(<span class="k">true</span>);
+
+useEffect(() =&gt; {
+    sauverItems(items, setCanSave);
+}, [items]);
+
+{!canSave &amp;&amp; &lt;p className=<span class="s">"error"</span>&gt;Sauvegarde indisponible sur ce navigateur.&lt;/p&gt;}</code></pre></div><div class="note"><b>Piège</b> · Une seule valeur refusée par la vérification (ex. <code>quantite: 0</code> au lieu de <code>null</code>) et <b>toute</b> la sauvegarde est rejetée au F5.</div><div class="tip">Repartir de zéro : F12 › Console › <code>localStorage.removeItem('registre-v1')</code> puis F5.</div></div></article><article class="fiche ferme" id="fetch" data-titre="Charger un JSON avec fetch (chargement / vide / échec / recharger)" data-tags="fetch async await json charger public data chargement erreur vide status recharger rcharge ufetch promise"><header><h3>Charger un JSON avec fetch (chargement / vide / échec / recharger)</h3><span class="badge">Données</span></header><div class="corps"><p class="quand">Raccourci : <b><code>rcharge</code></b> · <b><code>ufetch</code></b></p><div class="code"><div class="ch"><span>src/components/ChargePanel.tsx</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> {useEffect, useState} <span class="k">from</span> <span class="s">"react"</span>;
+
+<span class="k">type</span> Studio = {
+    id: string
+    name: string
+    district: string
+}
+
+<span class="k">type</span> Status = <span class="s">'loading'</span> | <span class="s">'success'</span> | <span class="s">'error'</span>
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> ChargePanel() {
+    <span class="k">const</span> [studios, setStudios] = useState&lt;Studio[]&gt;([]);
+    <span class="k">const</span> [status, setStatus] = useState&lt;Status&gt;(<span class="s">'loading'</span>);
+    <span class="k">const</span> [demande, setDemande] = useState(0);
+
+    useEffect(() =&gt; {
+        <span class="k">async</span> <span class="k">function</span> charger() {
+            <span class="k">try</span> {
+                <span class="k">const</span> response = <span class="k">await</span> fetch(<span class="s">'/data/studios.json'</span>);
+                <span class="k">if</span> (!response.ok) {
+                    <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">'Réponse HTTP en échec'</span>);
+                }
+                <span class="k">const</span> data: Studio[] = <span class="k">await</span> response.json();
+                <span class="k">if</span> (!Array.isArray(data) || !data.every((s) =&gt; <span class="k">typeof</span> s.id === <span class="s">'string'</span> &amp;&amp; <span class="k">typeof</span> s.name === <span class="s">'string'</span>)) {
+                    <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">'Données inattendues'</span>);
+                }
+                setStudios(data);
+                setStatus(<span class="s">'success'</span>);
+            } <span class="k">catch</span> {
+                setStatus(<span class="s">'error'</span>);
+            }
+        }
+
+        charger();
+    }, [demande]);
+
+    <span class="k">function</span> handleRecharger() {
+        setStatus(<span class="s">'loading'</span>);
+        setDemande((ancienne) =&gt; ancienne + 1);
+    }
+
+    <span class="k">return</span> (
+        &lt;section className=<span class="s">"panel"</span>&gt;
+            &lt;h2&gt;Les studios&lt;/h2&gt;
+            &lt;button <span class="k">type</span>=<span class="s">"button"</span> onClick={handleRecharger} disabled={status === <span class="s">'loading'</span>}&gt;
+                Recharger
+            &lt;/button&gt;
+            {status === <span class="s">'loading'</span> &amp;&amp; &lt;p className=<span class="s">"notice"</span> role=<span class="s">"status"</span>&gt;Chargement…&lt;/p&gt;}
+            {status === <span class="s">'error'</span> &amp;&amp; &lt;p className=<span class="s">"notice error"</span> role=<span class="s">"alert"</span>&gt;Impossible de charger les studios.&lt;/p&gt;}
+            {status === <span class="s">'success'</span> &amp;&amp; studios.length === 0 &amp;&amp; &lt;p className=<span class="s">"notice"</span>&gt;Aucun studio disponible.&lt;/p&gt;}
+            {status === <span class="s">'success'</span> &amp;&amp; studios.length &gt; 0 &amp;&amp; (
+                &lt;ul className=<span class="s">"list"</span>&gt;
+                    {studios.map((studio) =&gt; (
+                        &lt;li key={studio.id}&gt;
+                            &lt;strong&gt;{studio.name}&lt;/strong&gt;
+                            &lt;span&gt;{studio.district}&lt;/span&gt;
+                        &lt;/li&gt;
+                    ))}
+                &lt;/ul&gt;
+            )}
+        &lt;/section&gt;
+    )
+}</code></pre></div><ul><li>Fichier dans <code>public/data/studios.json</code> → adresse <code>/data/studios.json</code> (sans <code>public</code>).</li><li>Un 404 ne va pas dans le <code>catch</code> tout seul : c’est le <code>if (!response.ok) throw …</code>.</li><li>Recharger : le bouton augmente <code>demande</code>, l’effet dépend de <code>[demande]</code> donc se relance.</li></ul></div></article><article class="fiche ferme" id="routes" data-titre="Routes : /, /x/:id, page introuvable" data-tags="routes route path element * introuvable app react-router browserrouter"><header><h3>Routes : /, /x/:id, page introuvable</h3><span class="badge">Routes</span></header><div class="corps"><p class="quand">Raccourci : <b><code>routes</code></b> · <b><code>route</code></b></p><div class="code"><div class="ch"><span>src/App.tsx</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> {useEffect, useState} <span class="k">from</span> <span class="s">"react"</span>;
+<span class="k">import</span> {NavLink, Route, Routes} <span class="k">from</span> <span class="s">"react-router"</span>;
+<span class="k">import</span> <span class="k">type</span> {Item} <span class="k">from</span> <span class="s">"./data/items.ts"</span>;
+<span class="k">import</span> {chargerItems, sauverItems} <span class="k">from</span> <span class="s">"./data/storage.ts"</span>;
+<span class="k">import</span> ListePage <span class="k">from</span> <span class="s">"./pages/ListePage.tsx"</span>;
+<span class="k">import</span> FichePage <span class="k">from</span> <span class="s">"./pages/FichePage.tsx"</span>;
+<span class="k">import</span> ARelirePage <span class="k">from</span> <span class="s">"./pages/ARelirePage.tsx"</span>;
+<span class="k">import</span> NotFoundPage <span class="k">from</span> <span class="s">"./pages/NotFoundPage.tsx"</span>;
+<span class="k">import</span> InfosLayout <span class="k">from</span> <span class="s">"./pages/InfosLayout.tsx"</span>;
+<span class="k">import</span> Horaires <span class="k">from</span> <span class="s">"./pages/Horaires.tsx"</span>;
+<span class="k">import</span> Contact <span class="k">from</span> <span class="s">"./pages/Contact.tsx"</span>;
+<span class="k">import</span> Onglets <span class="k">from</span> <span class="s">"./components/Onglets.tsx"</span>;
+<span class="k">import</span> Cadre <span class="k">from</span> <span class="s">"./components/Cadre.tsx"</span>;
+<span class="k">import</span> ChargePanel <span class="k">from</span> <span class="s">"./components/ChargePanel.tsx"</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> App() {
+    <span class="k">const</span> [items, setItems] = useState&lt;Item[]&gt;(chargerItems);
+    <span class="k">const</span> [canSave, setCanSave] = useState(<span class="k">true</span>);
+
+    useEffect(() =&gt; {
+        sauverItems(items, setCanSave);
+    }, [items]);
+
+    <span class="k">function</span> basculer(id: number) {
+        setItems((avant) =&gt; avant.map((item) =&gt;
+            item.id === id
+                ? {...item, statut: item.statut === <span class="s">'review'</span> ? <span class="s">'approved'</span> : <span class="s">'review'</span>}
+                : item
+        ));
+    }
+
+    <span class="k">function</span> ajouter(nom: string, client: string): boolean {
+        <span class="k">const</span> existeDeja = items.find((item) =&gt;
+            item.nom.trim().toLowerCase() === nom.trim().toLowerCase()
+            &amp;&amp; item.client.trim().toLowerCase() === client.trim().toLowerCase()
+        );
+        <span class="k">if</span> (existeDeja !== <span class="k">undefined</span>) <span class="k">return</span> <span class="k">false</span>;
+
+        <span class="k">const</span> nouvelId = items.length &gt; 0 ? Math.max(...items.map((item) =&gt; item.id)) + 1 : 101;
+        <span class="k">const</span> nouveau: Item = {id: nouvelId, nom, client, quantite: <span class="k">null</span>, statut: <span class="s">'review'</span>};
+        setItems([nouveau, ...items]);
+        <span class="k">return</span> <span class="k">true</span>;
+    }
+
+    <span class="k">function</span> supprimer(id: number) {
+        setItems((avant) =&gt; avant.filter((item) =&gt; item.id !== id));
+    }
+
+    <span class="k">let</span> total = 0;
+    <span class="k">for</span> (<span class="k">const</span> item <span class="k">of</span> items) {
+        <span class="k">if</span> (item.quantite !== <span class="k">null</span>) {
+            total += item.quantite;
+        }
+    }
+
+    <span class="k">return</span> (
+        &lt;main className=<span class="s">"shell"</span>&gt;
+            &lt;header className=<span class="s">"masthead"</span>&gt;
+                &lt;h1&gt;Registre&lt;/h1&gt;
+                &lt;p&gt;Total confirmé : {total} ex.&lt;/p&gt;
+                {!canSave &amp;&amp; &lt;p className=<span class="s">"error"</span>&gt;Sauvegarde indisponible sur ce navigateur.&lt;/p&gt;}
+                &lt;nav&gt;
+                    &lt;NavLink to=<span class="s">"/"</span> end&gt;Registre&lt;/NavLink&gt;
+                    &lt;NavLink to=<span class="s">"/a-relire"</span>&gt;File de relecture&lt;/NavLink&gt;
+                    &lt;NavLink to=<span class="s">"/infos"</span>&gt;Infos&lt;/NavLink&gt;
+                    &lt;NavLink to=<span class="s">"/outils"</span>&gt;Outils&lt;/NavLink&gt;
+                &lt;/nav&gt;
+            &lt;/header&gt;
+            &lt;Routes&gt;
+                &lt;Route path=<span class="s">"/"</span> element={&lt;ListePage items={items} onBasculer={basculer} onAdd={ajouter}/&gt;}/&gt;
+                &lt;Route path=<span class="s">"/items/:id"</span> element={&lt;FichePage items={items}/&gt;}/&gt;
+                &lt;Route path=<span class="s">"/a-relire"</span> element={&lt;ARelirePage items={items}/&gt;}/&gt;
+                &lt;Route path=<span class="s">"/infos"</span> element={&lt;InfosLayout/&gt;}&gt;
+                    &lt;Route index element={&lt;Horaires/&gt;}/&gt;
+                    &lt;Route path=<span class="s">"contact"</span> element={&lt;Contact/&gt;}/&gt;
+                &lt;/Route&gt;
+                &lt;Route path=<span class="s">"/outils"</span> element={
+                    &lt;Cadre titre=<span class="s">"Outils"</span>&gt;
+                        &lt;Onglets/&gt;
+                        &lt;ChargePanel/&gt;
+                        &lt;button <span class="k">type</span>=<span class="s">"button"</span> onClick={() =&gt; supprimer(101)}&gt;Supprimer le n° 101&lt;/button&gt;
+                    &lt;/Cadre&gt;
+                }/&gt;
+                &lt;Route path=<span class="s">"*"</span> element={&lt;NotFoundPage/&gt;}/&gt;
+            &lt;/Routes&gt;
+        &lt;/main&gt;
+    )
+}</code></pre></div><ul><li>L’en-tête et le message de sauvegarde sont <b>hors</b> de <code>&lt;Routes&gt;</code> : visibles partout.</li><li>Le state reste dans <code>App</code> : changer de page ne perd rien.</li><li><code>BrowserRouter</code> est dans <code>main.tsx</code> (déjà fait dans le socle).</li></ul></div></article><article class="fiche ferme" id="link" data-titre="Link : naviguer sans recharger" data-tags="link lien to a href navigation voir la fiche template string lnk"><header><h3>Link : naviguer sans recharger</h3><span class="badge">Routes</span></header><div class="corps"><p class="quand">Raccourci : <b><code>lnk</code></b></p><div class="code"><div class="ch"><span>JSX</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> {Link} <span class="k">from</span> <span class="s">"react-router"</span>;
+
+&lt;Link to=<span class="s">"/"</span>&gt;Retour au registre&lt;/Link&gt;
+&lt;Link to={<span class="s">`/items/${props.item.id}`</span>}&gt;Voir la fiche&lt;/Link&gt;</code></pre></div><div class="note"><b>Piège</b> · <code>&lt;a href&gt;</code> recharge toute l’appli (et le state repart de zéro). Toujours <code>Link</code>.</div></div></article><article class="fiche ferme" id="fiche" data-titre="Page fiche : useParams + Number + introuvable" data-tags="useparams fiche détail params id number introuvable find dl dt dd rfiche upar"><header><h3>Page fiche : useParams + Number + introuvable</h3><span class="badge">Routes</span></header><div class="corps"><p class="quand">Raccourci : <b><code>rfiche</code></b> · <b><code>upar</code></b></p><div class="code"><div class="ch"><span>src/pages/FichePage.tsx</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> {Link, useParams} <span class="k">from</span> <span class="s">"react-router"</span>;
+<span class="k">import</span> <span class="k">type</span> {Item} <span class="k">from</span> <span class="s">"../data/items.ts"</span>;
+
+<span class="k">type</span> FichePageProps = {
+    items: Item[]
+}
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> FichePage(props: FichePageProps) {
+    <span class="k">const</span> {id} = useParams();
+    <span class="k">const</span> item = props.items.find((element) =&gt; element.id === Number(id));
+
+    <span class="k">if</span> (item === <span class="k">undefined</span>) {
+        <span class="k">return</span> (
+            &lt;section className=<span class="s">"detail"</span>&gt;
+                &lt;h2&gt;Élément introuvable&lt;/h2&gt;
+                &lt;Link className=<span class="s">"back"</span> to=<span class="s">"/"</span>&gt;Retour au registre&lt;/Link&gt;
+            &lt;/section&gt;
+        )
+    }
+
+    <span class="k">return</span> (
+        &lt;section className=<span class="s">"detail"</span>&gt;
+            &lt;p className=<span class="s">"reference"</span>&gt;N° {item.id}&lt;/p&gt;
+            &lt;h2&gt;{item.nom}&lt;/h2&gt;
+            &lt;dl&gt;
+                &lt;dt&gt;Client&lt;/dt&gt;
+                &lt;dd&gt;{item.client}&lt;/dd&gt;
+                &lt;dt&gt;Quantité&lt;/dt&gt;
+                &lt;dd&gt;{item.quantite === <span class="k">null</span> ? <span class="s">'Quantité à confirmer'</span> : <span class="s">`${item.quantite} ex.`</span>}&lt;/dd&gt;
+                &lt;dt&gt;Statut&lt;/dt&gt;
+                &lt;dd&gt;{item.statut === <span class="s">'approved'</span> ? <span class="s">'Validé'</span> : <span class="s">'À relire'</span>}&lt;/dd&gt;
+            &lt;/dl&gt;
+            &lt;Link className=<span class="s">"back"</span> to=<span class="s">"/"</span>&gt;Retour au registre&lt;/Link&gt;
+        &lt;/section&gt;
+    )
+}</code></pre></div><div class="note"><b>Piège</b> · <code>useParams</code> donne du <b>texte</b> (<code>"101"</code>). Si l’<code>id</code> est un nombre : <code>Number(id)</code>, sinon <code>find</code> ne trouve jamais rien. Le nom (<code>id</code>) doit être celui de <code>:id</code> dans la route.</div></div></article><article class="fiche ferme" id="navlink" data-titre="NavLink : le lien de la page affichée" data-tags="navlink actif active lien actif end aria-current nlnk menu"><header><h3>NavLink : le lien de la page affichée</h3><span class="badge">Routes</span></header><div class="corps"><p class="quand">Raccourci : <b><code>nlnk</code></b></p><div class="code"><div class="ch"><span>JSX + CSS</span><button class="cp" type="button">Copier</button></div><pre><code>&lt;NavLink to=<span class="s">"/"</span> end&gt;Registre&lt;/NavLink&gt;
+&lt;NavLink to=<span class="s">"/a-relire"</span>&gt;File de relecture&lt;/NavLink&gt;
+
+<span class="c">/* style.css : NavLink pose la classe active tout seul */</span>
+nav a.active { text-decoration: underline; }</code></pre></div><p><code>end</code> : actif seulement sur l’adresse exacte (sinon <code>/infos</code> reste actif sur <code>/infos/contact</code>).</p></div></article><article class="fiche ferme" id="outlet" data-titre="Routes imbriquées : Outlet + index" data-tags="outlet imbriquées sous-pages enfant index layout menu commun parent"><header><h3>Routes imbriquées : Outlet + index</h3><span class="badge">Routes</span></header><div class="corps"><div class="code"><div class="ch"><span>Dans App.tsx</span><button class="cp" type="button">Copier</button></div><pre><code>&lt;Route path=<span class="s">"/infos"</span> element={&lt;InfosLayout/&gt;}&gt;
+    &lt;Route index element={&lt;Horaires/&gt;}/&gt;              <span class="c">{/* /infos */}</span>
+    &lt;Route path=<span class="s">"contact"</span> element={&lt;Contact/&gt;}/&gt;     <span class="c">{/* /infos/contact, SANS / devant */}</span>
+&lt;/Route&gt;</code></pre></div><div class="code"><div class="ch"><span>src/pages/InfosLayout.tsx</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> {NavLink, Outlet} <span class="k">from</span> <span class="s">"react-router"</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> InfosLayout() {
+    <span class="k">return</span> (
+        &lt;section&gt;
+            &lt;h2&gt;Infos&lt;/h2&gt;
+            &lt;nav&gt;
+                &lt;NavLink to=<span class="s">"/infos"</span> end&gt;Horaires&lt;/NavLink&gt;
+                &lt;NavLink to=<span class="s">"/infos/contact"</span>&gt;Contact&lt;/NavLink&gt;
+            &lt;/nav&gt;
+            &lt;Outlet/&gt;
+        &lt;/section&gt;
+    )
+}</code></pre></div><div class="note"><b>Piège</b> · Sans <code>&lt;Outlet/&gt;</code> dans le parent, les sous-pages ne s’affichent jamais.</div></div></article><article class="fiche ferme" id="filtree" data-titre="Page d’une sous-liste (/a-relire) avec liens vers les fiches" data-tags="a-relire file de relecture sous-liste page filtrée filter liens fiche vide bonus"><header><h3>Page d’une sous-liste (/a-relire) avec liens vers les fiches</h3><span class="badge">Routes</span></header><div class="corps"><div class="code"><div class="ch"><span>src/pages/ARelirePage.tsx</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> {Link} <span class="k">from</span> <span class="s">"react-router"</span>;
+<span class="k">import</span> <span class="k">type</span> {Item} <span class="k">from</span> <span class="s">"../data/items.ts"</span>;
+
+<span class="k">type</span> ARelirePageProps = {
+    items: Item[]
+}
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> ARelirePage(props: ARelirePageProps) {
+    <span class="k">const</span> aRelire = props.items.filter((item) =&gt; item.statut === <span class="s">'review'</span>);
+
+    <span class="k">return</span> (
+        &lt;section className=<span class="s">"detail"</span>&gt;
+            &lt;h2&gt;File de relecture&lt;/h2&gt;
+            {aRelire.length === 0 ? (
+                &lt;p className=<span class="s">"empty"</span>&gt;La file est vide.&lt;/p&gt;
+            ) : (
+                &lt;ul&gt;
+                    {aRelire.map((item) =&gt; (
+                        &lt;li key={item.id}&gt;
+                            &lt;Link to={<span class="s">`/items/${item.id}`</span>}&gt;{item.nom}&lt;/Link&gt;
+                        &lt;/li&gt;
+                    ))}
+                &lt;/ul&gt;
+            )}
+            &lt;Link className=<span class="s">"back"</span> to=<span class="s">"/"</span>&gt;Retour au registre&lt;/Link&gt;
+        &lt;/section&gt;
+    )
+}</code></pre></div><p>Route : <code>&lt;Route path="/a-relire" element={&lt;ARelirePage items={items}/&gt;}/&gt;</code>. Elle reçoit le registre d’<code>App</code>, donc valider/rouvrir la met à jour.</p></div></article><article class="fiche ferme" id="e-key" data-titre="« Each child in a list should have a unique &quot;key&quot; prop »" data-tags="erreur key list child unique"><header><h3>« Each child in a list should have a unique "key" prop »</h3><span class="badge">Erreurs → solution</span></header><div class="corps"><p>La <code>key</code> manque ou est <b>à l’intérieur</b> du composant. Mets-la sur l’élément renvoyé par le <code>map</code> : <code>&lt;li key={item.id}&gt;</code>.</p></div></article><article class="fiche ferme" id="e-import" data-titre="« Cannot find name &#x27;useState&#x27; » / &#x27;Link&#x27; / &#x27;Item&#x27;" data-tags="erreur cannot find name import manquant alt entrée"><header><h3>« Cannot find name 'useState' » / 'Link' / 'Item'</h3><span class="badge">Erreurs → solution</span></header><div class="corps"><p>Import manquant. <b>Alt+Entrée</b> sur le mot souligné, ou ajoute <code>import {useState} from "react";</code> / <code>import {Link} from "react-router";</code> / <code>import type {Item} from "../data/items.ts";</code>.</p></div></article><article class="fiche ferme" id="e-undefined" data-titre="« … possibly &#x27;undefined&#x27; » / « &#x27;X | undefined&#x27; is not assignable to &#x27;X&#x27; »" data-tags="erreur possibly undefined not assignable find"><header><h3>« … possibly 'undefined' » / « 'X | undefined' is not assignable to 'X' »</h3><span class="badge">Erreurs → solution</span></header><div class="corps"><p>Tu utilises le résultat de <code>find</code> sans tester. Ajoute <code>if (x === undefined) { return … }</code> avant.</p></div></article><article class="fiche ferme" id="e-prop" data-titre="« Property &#x27;x&#x27; does not exist on type &#x27;YProps&#x27; » / « Property &#x27;x&#x27; is missing »" data-tags="erreur property does not exist missing props nom"><header><h3>« Property 'x' does not exist on type 'YProps' » / « Property 'x' is missing »</h3><span class="badge">Erreurs → solution</span></header><div class="corps"><p>Le nom de la prop n’est pas le même chez le parent et dans le type de l’enfant. Recopie le nom exact du type.</p></div></article><article class="fiche ferme" id="e-unused" data-titre="« &#x27;props&#x27; / &#x27;x&#x27; is declared but its value is never read »" data-tags="erreur declared never read unused inutilisé"><header><h3>« 'props' / 'x' is declared but its value is never read »</h3><span class="badge">Erreurs → solution</span></header><div class="corps"><p>Variable ou import inutilisé : utilise-le ou supprime-le (le projet refuse les inutilisés).</p></div></article><article class="fiche ferme" id="e-rerender" data-titre="« Too many re-renders »" data-tags="erreur too many re-renders boucle infinie onclick"><header><h3>« Too many re-renders »</h3><span class="badge">Erreurs → solution</span></header><div class="corps"><p><code>onClick={f(x)}</code> ou un <code>setX(…)</code> écrit directement dans le corps du composant. Écris <code>onClick={() =&gt; f(x)}</code>.</p></div></article><article class="fiche ferme" id="e-submit" data-titre="« Type &#x27;SubmitEvent&#x27; is not generic »" data-tags="erreur submitevent generic form"><header><h3>« Type 'SubmitEvent' is not generic »</h3><span class="badge">Erreurs → solution</span></header><div class="corps"><p>Ajoute <code>import type {SubmitEvent} from "react";</code> en haut du fichier.</p></div></article><article class="fiche ferme" id="e-router" data-titre="« useRoutes() / useHref() may be used only in the context of a &lt;Router&gt; »" data-tags="erreur router context browserrouter"><header><h3>« useRoutes() / useHref() may be used only in the context of a &lt;Router&gt; »</h3><span class="badge">Erreurs → solution</span></header><div class="corps"><p><code>BrowserRouter</code> manque autour d’<code>&lt;App /&gt;</code> dans <code>main.tsx</code>.</p></div></article><article class="fiche ferme" id="e-blanc" data-titre="Page blanche" data-tags="erreur page blanche rien ne s affiche console f12"><header><h3>Page blanche</h3><span class="badge">Erreurs → solution</span></header><div class="corps"><p>F12 › Console : lis la <b>première</b> erreur rouge, elle donne le fichier et la ligne.</p></div></article><article class="fiche ferme" id="e-vide" data-titre="La liste filtrée est toujours vide" data-tags="erreur liste vide filter return accolades"><header><h3>La liste filtrée est toujours vide</h3><span class="badge">Erreurs → solution</span></header><div class="corps"><p><code>filter((x) =&gt; { … })</code> sans <code>return</code>. Ou un critère qui compare des choses différentes (majuscules : <code>toLowerCase()</code> des deux côtés).</p></div></article><article class="fiche ferme" id="e-rienfiltre" data-titre="Le filtre ne filtre rien" data-tags="erreur filtre rien filtré return objet"><header><h3>Le filtre ne filtre rien</h3><span class="badge">Erreurs → solution</span></header><div class="corps"><p>Le <code>filter</code> renvoie l’objet (<code>return item</code>) au lieu d’un vrai/faux (<code>return texteOk &amp;&amp; menuOk</code>).</p></div></article><article class="fiche ferme" id="e-f5" data-titre="Au F5, tout revient comme au départ" data-tags="erreur f5 rechargement perdu localstorage sauvegarde null 0"><header><h3>Au F5, tout revient comme au départ</h3><span class="badge">Erreurs → solution</span></header><div class="corps"><p>La vérification du chargement rejette une valeur (ex. <code>0</code> au lieu de <code>null</code>) → toute la sauvegarde est ignorée. Corrige la valeur, puis <code>localStorage.removeItem('clé')</code> et F5.</p></div></article><article class="fiche ferme" id="e-fiche" data-titre="La fiche est toujours « introuvable »" data-tags="erreur fiche introuvable useparams number nom paramètre"><header><h3>La fiche est toujours « introuvable »</h3><span class="badge">Erreurs → solution</span></header><div class="corps"><p>Il manque <code>Number(id)</code>, ou le nom dans <code>useParams</code> n’est pas celui de <code>:id</code> dans la route.</p></div></article><article class="fiche ferme" id="e-recharge" data-titre="Un clic sur un lien recharge toute la page" data-tags="erreur lien recharge a href link state perdu"><header><h3>Un clic sur un lien recharge toute la page</h3><span class="badge">Erreurs → solution</span></header><div class="corps"><p><code>&lt;a href&gt;</code> au lieu de <code>&lt;Link to&gt;</code>.</p></div></article><article class="fiche ferme" id="e-outlet" data-titre="Les sous-pages ne s’affichent pas" data-tags="erreur sous-pages outlet enfant"><header><h3>Les sous-pages ne s’affichent pas</h3><span class="badge">Erreurs → solution</span></header><div class="corps"><p>Il manque <code>&lt;Outlet/&gt;</code> dans le composant parent.</p></div></article><article class="fiche ferme" id="e-objet" data-titre="« Objects are not valid as a React child »" data-tags="erreur objects not valid react child objet"><header><h3>« Objects are not valid as a React child »</h3><span class="badge">Erreurs → solution</span></header><div class="corps"><p>Tu affiches un objet entier (<code>{item}</code>) : affiche un champ (<code>{item.nom}</code>).</p></div></article><article class="fiche ferme" id="e-json" data-titre="« Unexpected token &#x27;&lt;&#x27; … is not valid JSON »" data-tags="erreur unexpected token json fetch chemin"><header><h3>« Unexpected token '&lt;' … is not valid JSON »</h3><span class="badge">Erreurs → solution</span></header><div class="corps"><p>Le <code>fetch</code> a reçu une page HTML : mauvais chemin. Le fichier doit être dans <code>public/data/</code> et demandé avec <code>/data/x.json</code>.</p></div></article><article class="fiche ferme" id="e-vite" data-titre="« &#x27;vite&#x27; n’est pas reconnu » au npm run dev" data-tags="erreur vite reconnu npm install node_modules"><header><h3>« 'vite' n’est pas reconnu » au npm run dev</h3><span class="badge">Erreurs → solution</span></header><div class="corps"><p><code>node_modules</code> absent : <code>npm install</code> (avec réseau), ou copie le <code>node_modules</code> de <code>bon_a_tirer_du_gonf</code>.</p></div></article><div id="vide">Rien trouvé. Essaie un mot plus court (« map », « fetch », « route »).</div></main>
+</div>
+<script>
+(function(){
+  var norm=function(s){return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');};
+  var arts=[].slice.call(document.querySelectorAll('article.fiche'));
+  var liens={};[].slice.call(document.querySelectorAll('nav.side a')).forEach(function(a){liens[a.dataset.id]=a;});
+  var groupes=[].slice.call(document.querySelectorAll('nav.side .sg'));
+  var idx=arts.map(function(el,i){return {el:el,i:i,t:norm(el.dataset.titre),k:norm(el.dataset.tags),b:norm(el.querySelector('.corps').textContent),h:el.querySelector('h3'),titre:el.dataset.titre};});
+  var q=document.getElementById('q'),nb=document.getElementById('nb'),vide=document.getElementById('vide'),approx=document.getElementById('approx');
+  function rx(tok,g){return new RegExp('(^|[^a-z0-9_])'+tok.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),g?'g':'');}
+  function compte(txt,r){var n=0;r.lastIndex=0;while(n<6&&r.exec(txt)){n++;}return n;}
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function surligne(f,toks){
+    if(!toks.length){f.h.innerHTML=esc(f.titre);return;}
+    var t=f.titre,nt=norm(t),marks=[];
+    toks.forEach(function(tok){var m=rx(tok).exec(nt);if(m){var p=m.index+m[1].length;marks.push([p,p+tok.length]);}});
+    marks.sort(function(a,b){return a[0]-b[0];});
+    var out='',pos=0;marks.forEach(function(m){if(m[0]<pos)return;out+=esc(t.slice(pos,m[0]))+'<mark>'+esc(t.slice(m[0],m[1]))+'</mark>';pos=m[1];});
+    f.h.innerHTML=out+esc(t.slice(pos));
+  }
+  var lignes=[];[].slice.call(document.querySelectorAll('article.fiche table')).forEach(function(tb){
+    var trs=[].slice.call(tb.querySelectorAll('tr')).filter(function(tr){return !tr.querySelector('th');});
+    if(trs.length>=6)lignes.push(trs.map(function(tr){return {tr:tr,t:norm(tr.textContent)};}));
+  });
+  function filtreLignes(toks){
+    lignes.forEach(function(tab){
+      var hits=tab.map(function(l){return toks.length>0&&toks.every(function(tok){return rx(tok).test(l.t);});});
+      var un=hits.some(function(h){return h;});
+      tab.forEach(function(l,i){l.tr.classList.toggle('horsrech',un&&!hits[i]);l.tr.classList.toggle('dansrech',un&&hits[i]);});
+    });
+  }
+  function cherche(){
+    var toks=norm(q.value).split(/[\s,;]+/).filter(function(x){return x.length>0;});
+    approx.style.display='none';
+    filtreLignes(toks);
+    document.getElementById('accueil').style.display=toks.length?'none':'block';
+    if(!toks.length){
+      idx.forEach(function(f){f.el.classList.remove('cache');f.el.classList.add('ferme');f.el.style.order=f.i;surligne(f,[]);liens[f.el.id].classList.remove('cache');});
+      groupes.forEach(function(g){g.classList.remove('cache');});
+      nb.textContent=idx.length+' fiches';vide.style.display='none';return;
+    }
+    function score(f,tous){
+      var total=0,ok=0;
+      toks.forEach(function(tok){var s=0,r=rx(tok);
+        if(r.test(f.t))s+=12;
+        if(r.test(f.k))s+=6;
+        s+=compte(f.b,rx(tok,true));
+        if(s>0)ok++;total+=s;});
+      if(tous&&ok<toks.length)return 0;
+      return total*(ok/toks.length);
+    }
+    var res=idx.map(function(f){return {f:f,s:score(f,true)};}).filter(function(r){return r.s>0;});
+    if(!res.length&&toks.length>1){res=idx.map(function(f){return {f:f,s:score(f,false)};}).filter(function(r){return r.s>0;});if(res.length)approx.style.display='inline';}
+    res.sort(function(a,b){return b.s-a.s||a.f.i-b.f.i;});
+    var garde={};res.forEach(function(r,rang){garde[r.f.el.id]=rang;});
+    idx.forEach(function(f){
+      var r=garde[f.el.id];
+      if(r===undefined){f.el.classList.add('cache');liens[f.el.id].classList.add('cache');}
+      else{f.el.classList.remove('cache');f.el.style.order=r;f.el.classList.toggle('ferme',r>2);liens[f.el.id].classList.remove('cache');surligne(f,toks);}
+    });
+    groupes.forEach(function(g){g.classList.toggle('cache',!g.querySelector('a:not(.cache)'));});
+    nb.textContent=res.length+(res.length>1?' fiches':' fiche');
+    vide.style.display=res.length?'none':'block';
+  }
+  q.addEventListener('input',cherche);
+  q.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){q.value='';cherche();}
+    if(e.key==='Enter'){var p=idx.filter(function(f){return !f.el.classList.contains('cache');}).sort(function(a,b){return a.el.style.order-b.el.style.order;})[0];
+      if(p){p.el.classList.remove('ferme');p.el.scrollIntoView({behavior:'smooth',block:'start'});}}
+  });
+  document.addEventListener('keydown',function(e){
+    if((e.key==='/'&&document.activeElement!==q)||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')){e.preventDefault();q.focus();q.select();}
+  });
+  [].slice.call(document.querySelectorAll('.chip')).forEach(function(c){c.addEventListener('click',function(){q.value=c.dataset.q;cherche();q.focus();window.scrollTo(0,0);});});
+  [].slice.call(document.querySelectorAll('[data-aller]')).forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();q.value='';cherche();document.getElementById(b.dataset.aller).scrollIntoView({behavior:'smooth',block:'start'});});});
+  [].slice.call(document.querySelectorAll('.rac')).forEach(function(b){b.addEventListener('click',function(){q.value=b.dataset.q;cherche();window.scrollTo(0,0);});});
+  arts.forEach(function(a){a.querySelector('header').addEventListener('click',function(){a.classList.toggle('ferme');});});
+  Object.keys(liens).forEach(function(id){liens[id].addEventListener('click',function(){document.getElementById(id).classList.remove('ferme');});});
+  document.getElementById('ouvrir').addEventListener('click',function(){arts.forEach(function(a){if(!a.classList.contains('cache'))a.classList.remove('ferme');});});
+  document.getElementById('fermer').addEventListener('click',function(){arts.forEach(function(a){a.classList.add('ferme');});});
+  function copie(txt,b){
+    function fait(){b.textContent='Copié';b.classList.add('ok');setTimeout(function(){b.textContent='Copier';b.classList.remove('ok');},1200);}
+    if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(txt).then(fait,function(){vieux();});}else vieux();
+    function vieux(){var t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');fait();}catch(e){}document.body.removeChild(t);}
+  }
+  [].slice.call(document.querySelectorAll('.cp')).forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();copie(b.closest('.code').querySelector('pre').innerText,b);});});
+  if(location.hash){var cible=document.getElementById(location.hash.slice(1));if(cible)cible.classList.remove('ferme');}
+  cherche();
+})();
+</script>
+</body>
+</html>

@@ -345,6 +345,37 @@ export default function App() {
       &lt;Disponibilite jeu={undefined} /&gt;
     &lt;/main&gt;
   )
+}</code></pre></figure><h3 id="cond-onglets">Onglets : un state et hidden</h3><p>Un state garde l’onglet actif. Chaque panneau reçoit <code>hidden={actif !== '…'}</code> : il reste dans la page mais n’est pas affiché (Musée, Donjon). Avec <code>{actif === 'liste' &amp;&amp; …}</code> à la place, le panneau est retiré puis recréé à chaque changement d’onglet.</p><figure class="code"><figcaption><span>src/components/Onglets.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { useState } from 'react'
+
+type Onglet = 'liste' | 'stats'
+
+export function Onglets() {
+  const [actif, setActif] = useState&lt;Onglet&gt;('liste')
+
+  return (
+    &lt;section&gt;
+      &lt;div role="tablist"&gt;
+        &lt;button type="button" role="tab" aria-selected={actif === 'liste'} onClick={() =&gt; setActif('liste')}&gt;
+          Liste
+        &lt;/button&gt;
+        &lt;button type="button" role="tab" aria-selected={actif === 'stats'} onClick={() =&gt; setActif('stats')}&gt;
+          Statistiques
+        &lt;/button&gt;
+      &lt;/div&gt;
+
+      {/* Les deux panneaux restent dans la page ; hidden masque celui qui n'est pas actif */}
+      &lt;div role="tabpanel" hidden={actif !== 'liste'}&gt;Contenu de la liste&lt;/div&gt;
+      &lt;div role="tabpanel" hidden={actif !== 'stats'}&gt;Contenu des statistiques&lt;/div&gt;
+    &lt;/section&gt;
+  )
+}</code></pre></figure><figure class="code"><figcaption><span>src/App.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { Onglets } from './components/Onglets'
+
+export default function App() {
+  return (
+    &lt;main&gt;
+      &lt;Onglets /&gt;
+    &lt;/main&gt;
+  )
 }</code></pre></figure>
     <div class="pieges"><h3>Pièges</h3><ul><li><code>{nombre &amp;&amp; &lt;p&gt;…&lt;/p&gt;}</code> avec <code>nombre = 0</code> affiche « 0 » à l’écran. Écris une vraie condition : <code>{nombre &gt; 0 &amp;&amp; …}</code>.</li><li>Pas de <code>if</code> à l’intérieur des <code>{ }</code> du JSX : calcule avant le <code>return</code>, ou utilise un ternaire.</li></ul></div>
     <nav class="doc" aria-label="Documentation Affichage conditionnel"><span>Doc officielle</span><a href="https://fr.react.dev/learn/conditional-rendering" target="_blank" rel="noopener">Affichage conditionnel ↗</a></nav>
@@ -432,7 +463,7 @@ export default function App() {
 <section class="chap" id="state">
   <div class="inner">
     <h2>useState : la mémoire d’un composant</h2>
-    <p class="vu"><span>Vu dans</span> Donjon bloc 05, Comptoir <code>App</code> (<code>productSelectedId</code>, <code>mode</code>), Musée (<code>tabActive</code>)</p>
+    <p class="vu"><span>Vu dans</span> Donjon blocs 05 et 16, Comptoir <code>App</code> (<code>productSelectedId</code>, <code>mode</code>), Musée (<code>tabActive</code>)</p>
     <div class="intro"><p>Une variable normale est recréée à chaque affichage : elle oublie tout. <code>useState</code> donne une valeur <strong>mémorisée</strong> et son <strong>setter</strong>. Appeler le setter demande à React de réexécuter le composant avec la nouvelle valeur.</p><p>Ce qui peut se <strong>calculer</strong> à partir du state ne va pas dans un state : on le calcule pendant le rendu (valeur <strong>dérivée</strong>). On mémorise l’id choisi, et on retrouve le jeu avec <code>find</code>.</p></div>
     <figure class="code"><figcaption><span>src/components/Selecteur.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { useState } from 'react'
 import { jeux } from '../data/jeux'
@@ -473,7 +504,56 @@ export default function App() {
       &lt;Selecteur /&gt;
     &lt;/main&gt;
   )
-}</code></pre></figure><table class="stack"><thead><tr><th>Écriture</th><th>Quand l’utiliser</th></tr></thead><tbody><tr><td><code>setNb(5)</code></td><td>Nouvelle valeur qui ne dépend pas de l’ancienne</td></tr><tr><td><code>setNb((ancien) =&gt; ancien + 1)</code></td><td>Nouvelle valeur calculée à partir de l’ancienne</td></tr><tr><td><code>useState(charger)</code></td><td>Valeur de départ coûteuse : React appelle <code>charger</code> une seule fois (voir useEffect)</td></tr></tbody></table>
+}</code></pre></figure><table class="stack"><thead><tr><th>Écriture</th><th>Quand l’utiliser</th></tr></thead><tbody><tr><td><code>setNb(5)</code></td><td>Nouvelle valeur qui ne dépend pas de l’ancienne</td></tr><tr><td><code>setNb((ancien) =&gt; ancien + 1)</code></td><td>Nouvelle valeur calculée à partir de l’ancienne</td></tr><tr><td><code>useState(charger)</code></td><td>Valeur de départ coûteuse : React appelle <code>charger</code> une seule fois (voir useEffect)</td></tr></tbody></table><h3 id="state-null">Un seul state pour plusieurs situations : null et union</h3><p>Donjon bloc 16. Plutôt que trois booléens (<code>aCommande</code>, <code>estEnvoyee</code>…) qui peuvent se contredire, <strong>un seul</strong> state : <code>null</code> quand il n’y a rien, puis un objet dont un champ en union dit l’étape. On teste <code>null</code> d’abord, puis l’étape.</p><figure class="code"><figcaption><span>src/components/Commande.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { useState } from 'react'
+
+type Article = {
+  nom: string
+}
+
+type Commande = {
+  etape: 'brouillon' | 'envoyee'
+  articles: Article[]
+}
+
+const panier: Article[] = [{ nom: 'Café' }, { nom: 'Croissant' }]
+
+export function CommandeComptoir() {
+  // null → pas de commande ; 'brouillon' → préparée ; 'envoyee' → partie en cuisine
+  const [commande, setCommande] = useState&lt;Commande | null&gt;(null)
+
+  function handlePreparer() {
+    // Copie du panier AU MOMENT du clic : une photo, pas un lien vers le panier
+    setCommande({ etape: 'brouillon', articles: panier.map((article) =&gt; ({ ...article })) })
+  }
+
+  function handleEnvoyer() {
+    // L'ancienne valeur peut être null : on la teste avant de la recopier
+    setCommande((avant) =&gt; (avant === null ? null : { ...avant, etape: 'envoyee' }))
+  }
+
+  if (commande === null) {
+    return &lt;button type="button" onClick={handlePreparer}&gt;Préparer la commande&lt;/button&gt;
+  }
+
+  return (
+    &lt;section&gt;
+      &lt;p&gt;{commande.articles.length} article(s)&lt;/p&gt;
+      {commande.etape === 'brouillon' ? (
+        &lt;button type="button" onClick={handleEnvoyer}&gt;Envoyer en cuisine&lt;/button&gt;
+      ) : (
+        &lt;p role="status"&gt;Commande envoyée&lt;/p&gt;
+      )}
+    &lt;/section&gt;
+  )
+}</code></pre></figure><figure class="code"><figcaption><span>src/App.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { CommandeComptoir } from './components/Commande'
+
+export default function App() {
+  return (
+    &lt;main&gt;
+      &lt;CommandeComptoir /&gt;
+    &lt;/main&gt;
+  )
+}</code></pre></figure><p><code>??</code> donne une valeur de secours quand la valeur de gauche est <code>null</code> ou <code>undefined</code> (Donjon <code>HeroRoster</code>) : <code>const heros = liste.find((h) =&gt; h.id === choix) ?? liste[0]</code>. Contrairement à <code>||</code>, il garde <code>0</code> et la chaîne vide.</p>
     <div class="pieges"><h3>Pièges</h3><ul><li>Juste après <code>setIdChoisi('catan')</code>, <code>idChoisi</code> vaut encore l’ancienne valeur : la nouvelle n’existe qu’au rendu suivant.</li><li>Garder l’id <strong>et</strong> l’objet choisi dans deux states, c’est deux vérités qui peuvent diverger. Garde l’id, dérive l’objet.</li><li>Les hooks (<code>useState</code>, <code>useEffect</code>…) s’appellent en haut du composant, jamais dans un <code>if</code> ou une boucle.</li></ul></div>
     <nav class="doc" aria-label="Documentation useState : la mémoire d’un composant"><span>Doc officielle</span><a href="https://fr.react.dev/learn/state-a-components-memory" target="_blank" rel="noopener">Le state, mémoire d’un composant ↗</a><a href="https://fr.react.dev/reference/react/useState" target="_blank" rel="noopener">useState (référence) ↗</a><a href="https://fr.react.dev/learn/choosing-the-state-structure" target="_blank" rel="noopener">Bien structurer son state ↗</a><a href="https://fr.react.dev/learn/queueing-a-series-of-state-updates" target="_blank" rel="noopener">Mises à jour en série ↗</a></nav>
   </div>
@@ -667,7 +747,7 @@ export default function App() {
 <section class="chap" id="filtrer">
   <div class="inner">
     <h2>Rechercher, filtrer, trier</h2>
-    <p class="vu"><span>Vu dans</span> Musée (recherche de salle), Matériel (« En attente uniquement », ordre d’affichage), Donjon blocs 11 et 15, Bon à tirer (titre + statut)</p>
+    <p class="vu"><span>Vu dans</span> Musée (recherche de salle), Matériel (« En attente uniquement », ordre d’affichage avec <code>switch</code>), Donjon blocs 11 et 15, Bon à tirer (titre + statut)</p>
     <div class="intro"><p>Le state garde la <strong>source</strong> et les <strong>critères</strong> (texte, case, ordre). La liste affichée est <strong>calculée</strong> à chaque rendu à partir des deux. On ne remplace jamais la source par le résultat filtré : sinon les éléments masqués sont perdus pour de bon.</p></div>
     <figure class="code"><figcaption><span>src/components/Catalogue.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { useState } from 'react'
 import { jeux } from '../data/jeux'
@@ -736,6 +816,49 @@ export default function App() {
   return (
     &lt;main&gt;
       &lt;Catalogue /&gt;
+    &lt;/main&gt;
+  )
+}</code></pre></figure><h3 id="filtrer-switch">Plusieurs ordres de tri : switch, et trier des nombres</h3><p>Quand le menu propose plus de deux ordres, un <code>switch</code> dans une petite fonction est plus lisible qu’une cascade de ternaires (Matériel). Pour des <strong>nombres</strong>, <code>localeCompare</code> ne marche pas : on soustrait. <code>a.x - b.x</code> = croissant, <code>b.x - a.x</code> = décroissant.</p><figure class="code"><figcaption><span>src/components/Tri.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { useState } from 'react'
+import { jeux, type Jeu } from '../data/jeux'
+
+type Ordre = 'az' | 'za' | 'joueurs'
+
+function trier(liste: Jeu[], ordre: Ordre): Jeu[] {
+  const copie = [...liste]
+  switch (ordre) {
+    case 'az':
+      return copie.sort((a, b) =&gt; a.nom.localeCompare(b.nom))
+    case 'za':
+      return copie.sort((a, b) =&gt; b.nom.localeCompare(a.nom))
+    case 'joueurs':
+      return copie.sort((a, b) =&gt; b.joueursMax - a.joueursMax)   // nombres : on soustrait
+  }
+}
+
+export function Tri() {
+  const [ordre, setOrdre] = useState&lt;Ordre&gt;('az')
+  const visibles = trier(jeux, ordre)
+
+  return (
+    &lt;section&gt;
+      &lt;select value={ordre} onChange={(event) =&gt; setOrdre(event.target.value as Ordre)}&gt;
+        &lt;option value="az"&gt;A → Z&lt;/option&gt;
+        &lt;option value="za"&gt;Z → A&lt;/option&gt;
+        &lt;option value="joueurs"&gt;Plus de joueurs d’abord&lt;/option&gt;
+      &lt;/select&gt;
+      &lt;ul&gt;
+        {visibles.map((jeu) =&gt; (
+          &lt;li key={jeu.id}&gt;{jeu.nom} ({jeu.joueursMax})&lt;/li&gt;
+        ))}
+      &lt;/ul&gt;
+    &lt;/section&gt;
+  )
+}</code></pre></figure><figure class="code"><figcaption><span>src/App.tsx</span><button type="button" class="copier">Copier</button></figcaption><pre><code class="language-typescript">import { Tri } from './components/Tri'
+
+export default function App() {
+  return (
+    &lt;main&gt;
+      &lt;Tri /&gt;
     &lt;/main&gt;
   )
 }</code></pre></figure>

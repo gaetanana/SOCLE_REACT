@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Théorie React</title>
+<style>
+:root{--bg:#0d1117;--p1:#161b22;--p2:#1c2129;--bd:#30363d;--tx:#e6edf3;--mu:#8b949e;--ac:#58a6ff;--ok:#3fb950;--ko:#f85149;--wa:#d29922;--vi:#bc8cff;
+--mono:ui-monospace,SFMono-Regular,"Cascadia Code",Consolas,"Liberation Mono",monospace;--sans:-apple-system,"Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 var(--sans)}
+code{font-family:var(--mono);font-size:.88em;background:#262c36;border:1px solid #333b46;border-radius:5px;padding:.05em .35em}
+b{color:#fff}
+.top{position:sticky;top:0;z-index:10;background:rgba(13,17,23,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--bd)}
+.l1{display:flex;align-items:center;gap:18px;padding:12px 22px;flex-wrap:wrap}
+.l1 h1{margin:0;font-size:19px;white-space:nowrap}.l1 h1 span{color:var(--mu);font-weight:400}
+.tabs{display:flex;gap:6px}
+.tab{background:transparent;color:var(--mu);border:1px solid var(--bd);border-radius:8px;padding:7px 14px;font:600 14px var(--sans);cursor:pointer}
+.tab:hover{color:var(--tx)}.tab.on{background:var(--ac);border-color:var(--ac);color:#0d1117}
+.err-badge{margin-left:auto;color:var(--mu);font-size:14px}.err-badge b{color:var(--ko)}
+.vue{display:none}.vue.on{display:block}
+/* Comprendre */
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);gap:0}.contenu{min-width:0}
+.side{position:sticky;top:61px;height:calc(100vh - 61px);overflow:auto;border-right:1px solid var(--bd);padding:16px 10px}
+.side a{display:flex;gap:10px;color:var(--tx);text-decoration:none;padding:6px 10px;border-radius:6px;font-size:14.5px}
+.side a:hover,.side a.on{background:var(--p2)}.side a.on{color:var(--ac)}
+.num{font-family:var(--mono);color:var(--mu);font-size:.85em;min-width:22px}
+.contenu{padding:10px 36px 80px;max-width:980px}
+.chap{padding:26px 0 30px;border-bottom:1px solid var(--bd)}
+.chap h2{display:flex;gap:12px;align-items:baseline;font-size:25px;margin:0 0 12px}.chap h2 .num{font-size:15px;color:var(--ac)}
+.chap h4{font-size:17px;margin:24px 0 6px;color:#cdd9e5}
+.chap p,.chap li{max-width:76ch}
+.note{background:#2b2111;border-left:3px solid var(--wa);border-radius:6px;padding:10px 14px;margin:14px 0}.note>b{color:var(--wa)}
+.retenir{background:#0f2a1a;border:1px solid #1f6f3c;border-radius:8px;padding:10px 16px;margin:18px 0 6px}.retenir>b{color:var(--ok)}.retenir ul{margin:6px 0 0;padding-left:20px}
+.tw{overflow-x:auto;margin:12px 0}table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border:1px solid var(--bd);padding:7px 10px;text-align:left;vertical-align:top}th{background:var(--p2);color:#cdd9e5}
+.code{border:1px solid var(--bd);border-radius:8px;margin:12px 0;overflow:hidden;background:#0b0f14}
+.ch{display:flex;justify-content:space-between;align-items:center;background:var(--p1);border-bottom:1px solid var(--bd);padding:5px 10px;font:13px var(--mono);color:var(--mu)}
+.cp{background:var(--p2);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:3px 10px;font:12px var(--sans);cursor:pointer}
+pre{margin:0;padding:12px 14px;overflow-x:auto}pre code{background:none;border:0;padding:0;font-size:13.5px;line-height:1.55;color:#c9d1d9}
+.k{color:#ff7b72}.s{color:#a5d6ff}.c{color:#8b949e;font-style:italic}
+.vers-q{margin-top:18px;background:transparent;color:var(--ac);border:1px solid #1f4f86;border-radius:8px;padding:8px 14px;font:600 14px var(--sans);cursor:pointer}
+.vers-q:hover{background:#0c2d4f}
+/* S'entraîner */
+.zone{max-width:980px;margin:0 auto;padding:20px 22px 80px}
+.filtres{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.rang{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.rang>span{color:var(--mu);font-size:13px;min-width:62px}
+.chip{background:var(--p1);color:var(--tx);border:1px solid var(--bd);border-radius:999px;padding:4px 12px;font:13.5px var(--sans);cursor:pointer}
+.chip:hover{border-color:var(--mu)}.chip.on{background:#0c2d4f;border-color:var(--ac);color:var(--ac)}
+.chip.rouge.on{background:#3a1416;border-color:var(--ko);color:#ffa198}
+.btn{background:var(--p2);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:7px 14px;font:600 14px var(--sans);cursor:pointer}
+.btn:hover{border-color:var(--mu)}.btn.prim{background:var(--ac);border-color:var(--ac);color:#0d1117}.btn:disabled{opacity:.4;cursor:default}
+.barre{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0 12px;color:var(--mu);font-size:14px;flex-wrap:wrap}
+.carte{background:var(--p1);border:1px solid var(--bd);border-radius:12px;padding:20px 22px;margin-bottom:16px}
+.carte .meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.tag{font-size:12px;border:1px solid var(--bd);border-radius:999px;padding:1px 9px;color:var(--mu)}.tag.t-qcm{color:var(--ac);border-color:#1f4f86}.tag.t-lecture{color:var(--vi);border-color:#5a3e8a}.tag.t-diag{color:var(--wa);border-color:#6b5114}
+.carte h3{margin:0 0 6px;font-size:19px}
+.opts{display:grid;gap:8px;margin-top:14px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--p2);color:var(--tx);border:1px solid var(--bd);border-radius:9px;padding:10px 14px;font:15px/1.5 var(--sans);cursor:pointer}
+.opt:hover{border-color:var(--mu)}.opt .l{font:700 14px var(--mono);color:var(--mu);min-width:16px}
+.opt.choisi{border-color:var(--ac);background:#0c2d4f}
+.opt.bon{border-color:var(--ok);background:#0f2a1a}.opt.bon .l{color:var(--ok)}.opt.faux{border-color:var(--ko);background:#3a1416}.opt.faux .l{color:var(--ko)}
+.opt:disabled{cursor:default}
+.retour{margin-top:14px;border-radius:9px;padding:12px 16px;background:var(--p2);border:1px solid var(--bd)}
+.retour.ok{border-color:#1f6f3c}.retour.ko{border-color:#8e1519}.retour .verdict{font-weight:700}.retour.ok .verdict{color:var(--ok)}.retour.ko .verdict{color:var(--ko)}
+.retour p{margin:6px 0}.lien-ch{color:var(--ac);cursor:pointer;background:none;border:0;padding:0;font:600 14px var(--sans)}
+.rendre{color:var(--mu);font-size:14px;margin-top:10px}.rendre b{color:var(--tx)}
+.attendu{margin:8px 0;padding-left:20px}.attendu li::marker{color:var(--ok)}
+.auto{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+textarea{width:100%;min-height:80px;margin-top:10px;background:#0b0f14;color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:10px;font:14px var(--mono)}
+.score{background:var(--p1);border:1px solid var(--bd);border-radius:12px;padding:16px 20px;margin-bottom:16px}
+.score .gros{font-size:28px;font-weight:700}.score .gros span{color:var(--mu);font-size:16px;font-weight:400}
+.intro{color:var(--mu)}.intro b{color:var(--tx)}
+.vide{color:var(--mu);text-align:center;padding:40px}
+.qnum{font:700 14px var(--mono);color:var(--ac);margin-right:6px}
+@media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.l1 h1 span{display:none}.zone{padding:14px 12px 60px}.carte{padding:16px 14px}.side{position:static;height:auto;display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--bd);padding:8px}
+.side a{white-space:nowrap}.contenu{padding:0 16px 60px}.l1{padding:10px 14px}.err-badge{margin-left:0}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="l1">
+    <h1>Théorie React <span>· comprendre et s’entraîner</span></h1>
+    <nav class="tabs">
+      <button class="tab on" type="button" data-vue="comprendre">Comprendre</button>
+      <button class="tab" type="button" data-vue="entrainer">S’entraîner</button>
+      <button class="tab" type="button" data-vue="examen">Examen blanc</button>
+    </nav>
+    <span class="err-badge">Erreurs à revoir : <b id="nb-err">0</b></span>
+  </div>
+</header>
+
+<section class="vue on" id="comprendre">
+  <div class="wrap">
+    <nav class="side"><a href="#ch-rendu" data-ch="rendu"><span class="num">01</span>Le rendu</a><a href="#ch-jsx" data-ch="jsx"><span class="num">02</span>JSX</a><a href="#ch-props" data-ch="props"><span class="num">03</span>Props</a><a href="#ch-modules" data-ch="modules"><span class="num">04</span>Modules</a><a href="#ch-state" data-ch="state"><span class="num">05</span>useState</a><a href="#ch-immutabilite" data-ch="immutabilite"><span class="num">06</span>Immutabilité</a><a href="#ch-tableaux" data-ch="tableaux"><span class="num">07</span>Tableaux</a><a href="#ch-fleches" data-ch="fleches"><span class="num">08</span>Fonctions fléchées</a><a href="#ch-evenements" data-ch="evenements"><span class="num">09</span>Événements</a><a href="#ch-valeurs" data-ch="valeurs"><span class="num">10</span>Valeurs et tests</a><a href="#ch-listes" data-ch="listes"><span class="num">11</span>Listes et key</a><a href="#ch-formulaires" data-ch="formulaires"><span class="num">12</span>Formulaires</a><a href="#ch-ou-state" data-ch="ou-state"><span class="num">13</span>Où mettre le state</a><a href="#ch-effets" data-ch="effets"><span class="num">14</span>useEffect</a><a href="#ch-async" data-ch="async"><span class="num">15</span>Asynchrone</a><a href="#ch-router" data-ch="router"><span class="num">16</span>React Router</a><a href="#ch-typescript" data-ch="typescript"><span class="num">17</span>TypeScript</a><a href="#ch-outils" data-ch="outils"><span class="num">18</span>Outillage</a></nav>
+    <div class="contenu"><section class="chap" id="ch-rendu"><h2><span class="num">01</span>Comment React affiche : le rendu</h2><p>Un composant est une <b>fonction</b> qui renvoie du JSX, c’est-à-dire une <b>description</b> de ce qu’il faut afficher. React appelle cette fonction : c’est le <b>rendu</b>. Il compare le résultat avec le précédent et ne modifie dans la page que ce qui a changé.</p><h4>Quand React refait un rendu</h4><ul><li>le <b>state</b> du composant change (son setter est appelé avec une nouvelle valeur) ;</li><li>son <b>parent</b> refait un rendu (les props peuvent avoir changé).</li></ul><p>Modifier une variable ordinaire (<code>let</code>) ne prévient pas React : rien ne se réaffiche. Et comme la fonction est rappelée à chaque rendu, la variable repart de sa valeur de départ.</p><div class="code"><div class="ch"><span>src/components/Compteur.tsx</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> {useState} <span class="k">from</span> <span class="s">"react"</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> Compteur() {
+    <span class="k">let</span> clicsOublies = 0;                  <span class="c">// recréée à 0 à chaque rendu</span>
+    <span class="k">const</span> [clics, setClics] = useState(0); <span class="c">// mémorisée par React</span>
+
+    <span class="k">function</span> handleClick() {
+        clicsOublies = clicsOublies + 1;   <span class="c">// ne provoque aucun rendu</span>
+        setClics(clics + 1);               <span class="c">// demande un nouveau rendu</span>
+        console.log(clicsOublies);         <span class="c">// toujours 1</span>
+    }
+
+    <span class="k">return</span> (
+        &lt;button <span class="k">type</span>=<span class="s">"button"</span> onClick={handleClick}&gt;
+            {clics} clic(s)
+        &lt;/button&gt;
+    )
+}</code></pre></div><div class="code"><div class="ch"><span>src/App.tsx (utilisation)</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> Compteur <span class="k">from</span> <span class="s">"./components/Compteur.tsx"</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> App() {
+    <span class="k">return</span> (
+        &lt;main&gt;
+            &lt;Compteur/&gt;
+        &lt;/main&gt;
+    )
+}</code></pre></div><p>Ce code est volontairement faux : dans le projet, ESLint le refuse d’ailleurs (« Cannot reassign variable after render completes »).</p><h4>Le rendu doit être « pur »</h4><p>Mêmes props et même state → même JSX. Pendant le rendu, on ne modifie rien d’extérieur (pas de <code>push</code> dans un tableau du parent, pas de <code>fetch</code>, pas de <code>localStorage.setItem</code>). Ces actions vont dans un <b>gestionnaire d’événement</b> (clic, envoi) ou dans un <b>effet</b> (<code>useEffect</code>).</p><div class="note"><b>Piège</b> · En développement, <code>&lt;StrictMode&gt;</code> (dans <code>main.tsx</code>) appelle volontairement chaque composant <b>deux fois</b> pour repérer les rendus impurs. Un <code>console.log</code> affiché deux fois au chargement est donc normal.</div><div class="retenir"><b>À retenir</b><ul><li>Composant = fonction appelée à chaque rendu.</li><li>Nouveau rendu : state qui change, ou parent qui se réaffiche.</li><li>Une variable <code>let</code> ne survit pas à un rendu : la mémoire, c’est <code>useState</code>.</li></ul></div><button class="vers-q" type="button" data-th="rendu">S’entraîner sur ce thème · 3 questions →</button></section><section class="chap" id="ch-jsx"><h2><span class="num">02</span>JSX : des expressions entre accolades</h2><p>Le JSX ressemble à du HTML mais c’est du JavaScript : chaque balise devient un appel de fonction. Entre <code>{ }</code> on ne peut mettre qu’une <b>expression</b>, c’est-à-dire quelque chose qui <b>produit une valeur</b> : une variable, un calcul, un appel de fonction, un ternaire, un <code>map</code>.</p><div class="tw"><table><tr><th>Expression (autorisée dans { })</th><th>Instruction (interdite dans { })</th></tr><tr><td><code>concert.artist</code></td><td><code>if (ok) { … }</code></td></tr><tr><td><code>prix * 2</code></td><td><code>for (const c of liste) { … }</code></td></tr><tr><td><code>ok ? 'Oui' : 'Non'</code></td><td><code>const t = 'Oui'</code></td></tr><tr><td><code>liste.map((c) =&gt; &lt;li key={c.id}&gt;{c.artist}&lt;/li&gt;)</code></td><td><code>switch (x) { … }</code></td></tr></table></div><p>Les instructions s’écrivent <b>avant</b> le <code>return</code>, dans le corps de la fonction.</p><h4>Ce que React affiche selon la valeur</h4><div class="tw"><table><tr><th>Valeur entre { }</th><th>Affichage</th></tr><tr><td><code>'texte'</code>, <code>42</code></td><td>le texte, le nombre</td></tr><tr><td><code>0</code></td><td><b>0</b> (c’est un nombre, il s’affiche)</td></tr><tr><td><code>true</code>, <code>false</code>, <code>null</code>, <code>undefined</code></td><td>rien</td></tr><tr><td>un tableau de JSX (résultat d’un <code>map</code>)</td><td>chaque élément, à la suite</td></tr><tr><td>un objet <code>{ artist: 'Mirage' }</code></td><td>erreur « Objects are not valid as a React child »</td></tr></table></div><h4>Différences avec le HTML</h4><div class="tw"><table><tr><th>HTML</th><th>JSX</th></tr><tr><td><code>class="carte"</code></td><td><code>className="carte"</code></td></tr><tr><td><code>for="nom"</code></td><td><code>htmlFor="nom"</code></td></tr><tr><td><code>style="color: red"</code></td><td><code>style={{color: 'red'}}</code> (un objet)</td></tr><tr><td><code>&lt;img src="a.png"&gt;</code></td><td><code>&lt;img src="/a.png" alt="…"/&gt;</code> : toute balise se ferme</td></tr><tr><td>plusieurs éléments côte à côte</td><td>un seul parent, ou un fragment <code>&lt;&gt;…&lt;/&gt;</code></td></tr></table></div><div class="code"><div class="ch"><span>src/components/Affiche.tsx</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">type</span> AfficheProps = {
+    artiste: string
+    places: number
+}
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> Affiche(props: AfficheProps) {
+    <span class="c">// Instructions AVANT le return</span>
+    <span class="k">let</span> message = <span class="s">'Places disponibles'</span>;
+    <span class="k">if</span> (props.places === 0) {
+        message = <span class="s">'Complet'</span>;
+    }
+
+    <span class="k">return</span> (
+        &lt;&gt;
+            &lt;h3 className=<span class="s">"titre"</span>&gt;{props.artiste.toUpperCase()}&lt;/h3&gt;
+            &lt;p&gt;{message}&lt;/p&gt;
+            {props.places &gt; 0 &amp;&amp; &lt;p&gt;Encore {props.places} places&lt;/p&gt;}
+        &lt;/&gt;
+    )
+}</code></pre></div><div class="code"><div class="ch"><span>src/App.tsx (utilisation)</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> Affiche <span class="k">from</span> <span class="s">"./components/Affiche.tsx"</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> App() {
+    <span class="k">return</span> (
+        &lt;main&gt;
+            &lt;Affiche artiste=<span class="s">"Mirage"</span> places={0}/&gt;
+        &lt;/main&gt;
+    )
+}</code></pre></div><div class="note"><b>Piège</b> · <code>{props.places &amp;&amp; &lt;p&gt;…&lt;/p&gt;}</code> avec <code>places = 0</code> affiche « 0 ». Écris une vraie condition : <code>{props.places &gt; 0 &amp;&amp; …}</code>.</div><div class="retenir"><b>À retenir</b><ul><li>Dans <code>{ }</code> : une expression, jamais une instruction.</li><li><code>0</code> s’affiche, <code>false</code>/<code>null</code>/<code>undefined</code> non.</li><li><code>className</code>, <code>htmlFor</code>, <code>style={{…}}</code>, balises fermées.</li></ul></div><button class="vers-q" type="button" data-th="jsx">S’entraîner sur ce thème · 4 questions →</button></section><section class="chap" id="ch-props"><h2><span class="num">03</span>Props : les paramètres d’un composant</h2><p>Les props sont les <b>paramètres</b> qu’un parent donne à un enfant, écrits comme des attributs. L’enfant les reçoit dans un seul objet, <code>props</code>, décrit par un type. Les props sont en <b>lecture seule</b> : l’enfant ne les modifie jamais.</p><h4>children : le contenu entre les balises</h4><p>Tout ce que le parent écrit <b>entre</b> <code>&lt;Encadre&gt;</code> et <code>&lt;/Encadre&gt;</code> arrive dans la prop spéciale <code>children</code>, de type <code>ReactNode</code>.</p><div class="code"><div class="ch"><span>src/components/Encadre.tsx</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> <span class="k">type</span> {ReactNode} <span class="k">from</span> <span class="s">"react"</span>;
+
+<span class="k">type</span> EncadreProps = {
+    titre: string
+    children: ReactNode
+}
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> Encadre(props: EncadreProps) {
+    <span class="k">return</span> (
+        &lt;aside&gt;
+            &lt;h3&gt;{props.titre}&lt;/h3&gt;
+            {props.children}
+        &lt;/aside&gt;
+    )
+}</code></pre></div><h4>Une fonction en prop : l’enfant prévient le parent</h4><p>Le parent donne une fonction ; l’enfant l’<b>appelle</b> avec les bons arguments, du bon type. Le type décrit ce que la fonction attend : <code>(places: number) =&gt; void</code> veut dire « reçoit un nombre, ne renvoie rien ».</p><div class="code"><div class="ch"><span>src/components/Reservation.tsx</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">type</span> ReservationProps = {
+    onReserver: (places: number) =&gt; void
+}
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> Reservation(props: ReservationProps) {
+    <span class="k">const</span> quantite = 2;
+    <span class="k">return</span> (
+        &lt;button <span class="k">type</span>=<span class="s">"button"</span> onClick={() =&gt; props.onReserver(quantite)}&gt;
+            Réserver {quantite} places
+        &lt;/button&gt;
+    )
+}</code></pre></div><div class="code"><div class="ch"><span>src/App.tsx (utilisation)</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> Encadre <span class="k">from</span> <span class="s">"./components/Encadre.tsx"</span>;
+<span class="k">import</span> Reservation <span class="k">from</span> <span class="s">"./components/Reservation.tsx"</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> App() {
+    <span class="k">return</span> (
+        &lt;main&gt;
+            &lt;Encadre titre=<span class="s">"Accès"</span>&gt;
+                &lt;strong&gt;Entrée côté cour&lt;/strong&gt;
+            &lt;/Encadre&gt;
+            &lt;Reservation onReserver={(places) =&gt; console.log(places)}/&gt;
+        &lt;/main&gt;
+    )
+}</code></pre></div><h4>Destructurer les props</h4><p><code>function Encadre({titre, children}: EncadreProps)</code> est la même chose que <code>function Encadre(props: EncadreProps)</code> puis <code>props.titre</code>, <code>props.children</code>. Les deux écritures se valent.</p><div class="note"><b>Piège</b> · Le nom de l’attribut chez le parent doit être <b>exactement</b> celui du type de l’enfant : <code>&lt;Carte film={f}/&gt;</code> avec un type <code>{ movie: Film }</code> donne une erreur TypeScript.</div><div class="retenir"><b>À retenir</b><ul><li>Props = paramètres en lecture seule, du parent vers l’enfant.</li><li><code>children</code> = ce qui est écrit entre les balises.</li><li>Une fonction en prop s’appelle avec des arguments du type annoncé.</li></ul></div><button class="vers-q" type="button" data-th="props">S’entraîner sur ce thème · 6 questions →</button></section><section class="chap" id="ch-modules"><h2><span class="num">04</span>Modules : export, import et chemins</h2><p>Chaque fichier est un module. Ce qu’il <b>exporte</b> peut être <b>importé</b> ailleurs. Il existe deux sortes d’export, et chacune s’importe à sa façon.</p><div class="tw"><table><tr><th>Dans le fichier exporté</th><th>Pour l’importer</th><th>Nom à l’import</th></tr><tr><td><code>export default function Carte() {…}</code></td><td><code>import Carte from "./Carte.tsx"</code></td><td>libre (sans accolades)</td></tr><tr><td><code>export function doublePrix(p: number) {…}</code></td><td><code>import {doublePrix} from "./prix.ts"</code></td><td>exact, entre accolades</td></tr><tr><td><code>export type Concert = {…}</code></td><td><code>import type {Concert} from "./data.ts"</code></td><td>exact ; disparaît du JS final</td></tr></table></div><h4>Les chemins relatifs</h4><ul><li><code>./</code> = le <b>même dossier</b> que le fichier qui importe ;</li><li><code>../</code> = le dossier <b>parent</b> (on remonte d’un cran) ;</li><li>un nom sans <code>./</code> (<code>"react"</code>, <code>"react-router"</code>) = un paquet de <code>node_modules</code>.</li></ul><div class="tw"><table><tr><th>Fichier qui importe</th><th>Fichier importé</th><th>Chemin</th></tr><tr><td><code>src/App.tsx</code></td><td><code>src/pages/HomePage.tsx</code></td><td><code>./pages/HomePage.tsx</code></td></tr><tr><td><code>src/pages/Shop.tsx</code></td><td><code>src/rules/price.ts</code></td><td><code>../rules/price.ts</code></td></tr><tr><td><code>src/components/Carte.tsx</code></td><td><code>src/data/data.ts</code></td><td><code>../data/data.ts</code></td></tr></table></div><div class="code"><div class="ch"><span>src/rules/prix.ts</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">export</span> <span class="k">function</span> doublePrix(prix: number) {
+    <span class="k">return</span> prix * 2;
+}</code></pre></div><div class="code"><div class="ch"><span>src/pages/Boutique.tsx</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> {doublePrix} <span class="k">from</span> <span class="s">"../rules/prix.ts"</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> Boutique() {
+    <span class="k">return</span> &lt;p&gt;Deux places : {doublePrix(15)} €&lt;/p&gt;
+}</code></pre></div><div class="code"><div class="ch"><span>src/App.tsx (utilisation)</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> Boutique <span class="k">from</span> <span class="s">"./pages/Boutique.tsx"</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> App() {
+    <span class="k">return</span> (
+        &lt;main&gt;
+            &lt;Boutique/&gt;
+        &lt;/main&gt;
+    )
+}</code></pre></div><div class="note"><b>Piège</b> · <code>import type {doublePrix}</code> importe seulement le <b>type</b> : on ne peut plus appeler la fonction. <code>import type</code> est réservé aux types.</div><div class="retenir"><b>À retenir</b><ul><li><code>export default</code> → import sans accolades ; export nommé → accolades et nom exact.</li><li><code>./</code> même dossier, <code>../</code> dossier parent.</li></ul></div><button class="vers-q" type="button" data-th="modules">S’entraîner sur ce thème · 3 questions →</button></section><section class="chap" id="ch-state"><h2><span class="num">05</span>useState : mémoire et instantané</h2><p><code>useState(valeurDeDepart)</code> renvoie la valeur mémorisée et son <b>setter</b>. Appeler le setter ne modifie pas la variable tout de suite : il demande à React un <b>nouveau rendu</b>, dans lequel la variable aura la nouvelle valeur.</p><h4>Pendant un rendu, le state est un instantané</h4><p>Dans un gestionnaire de clic, <code>n</code> garde la valeur du rendu en cours, du début à la fin de la fonction. Trois <code>setN(n + 1)</code> demandent trois fois « 0 + 1 ». Pour enchaîner des mises à jour, on donne une <b>fonction</b> au setter : React lui passe la valeur la plus récente.</p><div class="code"><div class="ch"><span>src/components/Instantane.tsx</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> {useState} <span class="k">from</span> <span class="s">"react"</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> Instantane() {
+    <span class="k">const</span> [n, setN] = useState(0);
+
+    <span class="k">function</span> handlePlusTrois() {
+        setN(n + 1);
+        setN(n + 1);
+        setN(n + 1);
+        console.log(n);             <span class="c">// affiche encore l'ANCIENNE valeur</span>
+    }                               <span class="c">// résultat : n + 1, pas n + 3</span>
+
+    <span class="k">function</span> handleVraimentPlusTrois() {
+        setN((ancien) =&gt; ancien + 1);
+        setN((ancien) =&gt; ancien + 1);
+        setN((ancien) =&gt; ancien + 1); <span class="c">// résultat : n + 3</span>
+    }
+
+    <span class="k">return</span> (
+        &lt;&gt;
+            &lt;p&gt;{n}&lt;/p&gt;
+            &lt;button <span class="k">type</span>=<span class="s">"button"</span> onClick={handlePlusTrois}&gt;+3 (raté)&lt;/button&gt;
+            &lt;button <span class="k">type</span>=<span class="s">"button"</span> onClick={handleVraimentPlusTrois}&gt;+3&lt;/button&gt;
+        &lt;/&gt;
+    )
+}</code></pre></div><div class="code"><div class="ch"><span>src/App.tsx (utilisation)</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> Instantane <span class="k">from</span> <span class="s">"./components/Instantane.tsx"</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> App() {
+    <span class="k">return</span> (
+        &lt;main&gt;
+            &lt;Instantane/&gt;
+        &lt;/main&gt;
+    )
+}</code></pre></div><h4>Valeur dérivée : calculée, pas stockée</h4><p>Ce qui se <b>calcule</b> à partir du state (un total, un compteur, une liste filtrée) est recalculé à chaque rendu dans une simple <code>const</code>. Le mettre dans un second state crée deux vérités qui peuvent se contredire.</p><div class="code"><div class="ch"><span>Exemple</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">const</span> [velos, setVelos] = useState(1);
+<span class="k">const</span> [casque, setCasque] = useState(<span class="k">false</span>);
+<span class="k">const</span> total = velos * 6 + (casque ? 3 : 0);   <span class="c">// recalculé à chaque rendu</span></code></pre></div><h4>Valeur de départ lue une seule fois</h4><div class="tw"><table><tr><th>Écriture</th><th>Effet</th></tr><tr><td><code>useState(loadName)</code></td><td>React appelle <code>loadName</code> <b>une seule fois</b>, au premier rendu</td></tr><tr><td><code>useState(loadName())</code></td><td><code>loadName()</code> est exécutée à <b>chaque</b> rendu (le résultat est ignoré après le premier)</td></tr></table></div><p>Chaque composant affiché a <b>son propre</b> state : deux <code>&lt;Compteur/&gt;</code> côte à côte comptent chacun de leur côté.</p><div class="retenir"><b>À retenir</b><ul><li>Le setter demande un rendu ; la variable change au rendu suivant.</li><li>Nouvelle valeur calculée à partir de l’ancienne : <code>setX((ancien) =&gt; …)</code>.</li><li>Une valeur calculable n’est pas un state.</li></ul></div><button class="vers-q" type="button" data-th="state">S’entraîner sur ce thème · 7 questions →</button></section><section class="chap" id="ch-immutabilite"><h2><span class="num">06</span>Copier plutôt que modifier</h2><p>Pour savoir s’il doit réafficher, React compare l’<b>ancienne</b> et la <b>nouvelle</b> valeur du state. Pour un tableau ou un objet, il regarde si c’est <b>le même objet en mémoire</b>. Si tu modifies le tableau existant puis le redonnes au setter, React voit le même tableau : rien ne se réaffiche. Il faut toujours fabriquer un <b>nouveau</b> tableau ou un <b>nouvel</b> objet.</p><div class="tw"><table><tr><th>Modifient le tableau existant (interdit sur le state)</th><th>Fabriquent un nouveau tableau</th></tr><tr><td><code>push</code>, <code>pop</code>, <code>shift</code>, <code>unshift</code>, <code>splice</code></td><td><code>[...liste, x]</code>, <code>[x, ...liste]</code></td></tr><tr><td><code>sort</code>, <code>reverse</code></td><td><code>[...liste].sort(…)</code>, <code>[...liste].reverse()</code></td></tr><tr><td><code>liste[0] = x</code>, <code>objet.champ = x</code></td><td><code>map</code>, <code>filter</code>, <code>slice</code>, <code>{...objet, champ: x}</code></td></tr></table></div><h4>Une variable n’est pas une copie</h4><p><code>const b = a</code> ne copie rien : <code>a</code> et <code>b</code> sont deux noms pour le <b>même</b> tableau. <code>[...a]</code> crée un nouveau tableau avec les mêmes éléments.</p><div class="code"><div class="ch"><span>Exemple (JavaScript)</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">const</span> temps = [14, 8, 11];
+
+<span class="k">const</span> meme = temps;          <span class="c">// même tableau, deux noms</span>
+<span class="k">const</span> copie = [...temps];    <span class="c">// nouveau tableau</span>
+
+copie.sort((a, b) =&gt; a - b); <span class="c">// copie = [8, 11, 14], temps intact</span>
+meme.sort((a, b) =&gt; a - b);  <span class="c">// temps = [8, 11, 14] aussi !</span></code></pre></div><h4>La copie est superficielle</h4><p><code>[...liste]</code> copie le tableau, pas les objets qu’il contient. Pour changer un objet de la liste, on le recopie lui aussi avec <code>{...objet, champ: nouvelleValeur}</code>, en général dans un <code>map</code>.</p><div class="code"><div class="ch"><span>src/components/Selection.tsx</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> {useState} <span class="k">from</span> <span class="s">"react"</span>;
+
+<span class="k">type</span> Concert = {
+    id: number
+    artiste: string
+    choisi: boolean
+}
+
+<span class="k">const</span> depart: Concert[] = [
+    {id: 11, artiste: <span class="s">'Sillage'</span>, choisi: <span class="k">false</span>},
+    {id: 24, artiste: <span class="s">'Alma Nova'</span>, choisi: <span class="k">false</span>},
+];
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> Selection() {
+    <span class="k">const</span> [concerts, setConcerts] = useState&lt;Concert[]&gt;(depart);
+
+    <span class="k">function</span> basculer(id: number) {
+        setConcerts((avant) =&gt; avant.map((concert) =&gt;
+            concert.id === id ? {...concert, choisi: !concert.choisi} : concert
+        ));
+    }
+
+    <span class="k">function</span> ajouter(artiste: string) {
+        <span class="k">const</span> nouvelId = Math.max(...concerts.map((c) =&gt; c.id)) + 1;
+        setConcerts([...concerts, {id: nouvelId, artiste, choisi: <span class="k">false</span>}]);
+    }
+
+    <span class="k">function</span> retirer(id: number) {
+        setConcerts(concerts.filter((concert) =&gt; concert.id !== id));
+    }
+
+    <span class="k">return</span> (
+        &lt;ul&gt;
+            {concerts.map((concert) =&gt; (
+                &lt;li key={concert.id}&gt;
+                    {concert.artiste} {concert.choisi ? <span class="s">'✓'</span> : <span class="s">''</span>}
+                    &lt;button <span class="k">type</span>=<span class="s">"button"</span> onClick={() =&gt; basculer(concert.id)}&gt;Choisir&lt;/button&gt;
+                    &lt;button <span class="k">type</span>=<span class="s">"button"</span> onClick={() =&gt; retirer(concert.id)}&gt;Retirer&lt;/button&gt;
+                &lt;/li&gt;
+            ))}
+            &lt;li&gt;&lt;button <span class="k">type</span>=<span class="s">"button"</span> onClick={() =&gt; ajouter(<span class="s">'Mirage'</span>)}&gt;Ajouter Mirage&lt;/button&gt;&lt;/li&gt;
+        &lt;/ul&gt;
+    )
+}</code></pre></div><div class="code"><div class="ch"><span>src/App.tsx (utilisation)</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> Selection <span class="k">from</span> <span class="s">"./components/Selection.tsx"</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> App() {
+    <span class="k">return</span> (
+        &lt;main&gt;
+            &lt;Selection/&gt;
+        &lt;/main&gt;
+    )
+}</code></pre></div><div class="note"><b>Piège</b> · <code>const</code> empêche de <b>réassigner</b> la variable (<code>liste = …</code>), pas de <b>modifier</b> le contenu (<code>liste.push(…)</code> passe). <code>const</code> ne rend pas un tableau immuable.</div><div class="retenir"><b>À retenir</b><ul><li>Jamais <code>push</code>, <code>sort</code>, <code>x.champ = …</code> sur le state.</li><li><code>const b = a</code> : même tableau. <code>[...a]</code> : copie.</li><li>Modifier un élément = <code>map</code> + <code>{...element, champ}</code>.</li></ul></div><button class="vers-q" type="button" data-th="immutabilite">S’entraîner sur ce thème · 7 questions →</button></section><section class="chap" id="ch-tableaux"><h2><span class="num">07</span>Les méthodes de tableau à connaître</h2><p>Ces méthodes reviennent dans chaque sujet. Ce qu’il faut savoir pour chacune : <b>ce qu’elle renvoie</b>.</p><div class="tw"><table><tr><th>Méthode</th><th>Renvoie</th><th>Exemple → résultat</th></tr><tr><td><code>map(f)</code></td><td>un <b>nouveau tableau</b>, même longueur, chaque élément transformé</td><td><code>[1, 2].map((n) =&gt; n * 10)</code> → <code>[10, 20]</code></td></tr><tr><td><code>filter(test)</code></td><td>un <b>nouveau tableau</b> des éléments dont le test est vrai</td><td><code>[5, 12, 8].filter((n) =&gt; n &gt; 6)</code> → <code>[12, 8]</code></td></tr><tr><td><code>find(test)</code></td><td>le <b>premier</b> élément dont le test est vrai, ou <code>undefined</code></td><td><code>[5, 12, 8].find((n) =&gt; n &gt; 6)</code> → <code>12</code></td></tr><tr><td><code>findIndex(test)</code></td><td>sa position, ou <code>-1</code></td><td><code>[5, 12].findIndex((n) =&gt; n &gt; 20)</code> → <code>-1</code></td></tr><tr><td><code>some(test)</code></td><td><code>true</code> si <b>au moins un</b> élément passe</td><td><code>[5, 12].some((n) =&gt; n &gt; 10)</code> → <code>true</code></td></tr><tr><td><code>every(test)</code></td><td><code>true</code> si <b>tous</b> passent (<code>true</code> pour un tableau vide)</td><td><code>[5, 12].every((n) =&gt; n &gt; 10)</code> → <code>false</code></td></tr><tr><td><code>includes(x)</code></td><td><code>true</code> / <code>false</code> ; marche aussi sur un texte</td><td><code>'Mirage'.includes('age')</code> → <code>true</code></td></tr><tr><td><code>sort(comparer)</code></td><td><b>le même tableau</b>, trié sur place</td><td>voir plus bas</td></tr><tr><td><code>length</code></td><td>le nombre d’éléments</td><td><code>[5, 12].length</code> → <code>2</code></td></tr></table></div><h4>Comparer pour trier</h4><div class="tw"><table><tr><th>Besoin</th><th>Comparateur</th></tr><tr><td>nombres croissants</td><td><code>(a, b) =&gt; a - b</code></td></tr><tr><td>nombres décroissants</td><td><code>(a, b) =&gt; b - a</code></td></tr><tr><td>textes, ordre alphabétique français</td><td><code>(a, b) =&gt; a.localeCompare(b)</code></td></tr><tr><td>objets par un champ texte</td><td><code>(a, b) =&gt; a.artiste.localeCompare(b.artiste)</code></td></tr></table></div><div class="note"><b>Piège</b> · <code>sort()</code> <b>sans</b> comparateur compare des <b>textes</b> : <code>[10, 9, 1].sort()</code> donne <code>[1, 10, 9]</code>.</div><h4>Enchaîner</h4><div class="code"><div class="ch"><span>Exemple (JavaScript)</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">const</span> livres = [
+    {titre: <span class="s">'Rive'</span>, pages: 90},
+    {titre: <span class="s">'Brume'</span>, pages: 120},
+    {titre: <span class="s">'Silex'</span>, pages: 80},
+];
+<span class="k">const</span> courts = livres.filter((livre) =&gt; livre.pages &lt;= 90); <span class="c">// Rive, Silex</span>
+<span class="k">const</span> titres = courts.map((livre) =&gt; livre.titre);          <span class="c">// ['Rive', 'Silex']</span>
+<span class="k">const</span> premier = titres.find((titre) =&gt; titre.includes(<span class="s">'i'</span>)); <span class="c">// 'Rive' : le 1er qui passe</span></code></pre></div><div class="retenir"><b>À retenir</b><ul><li><code>map</code>, <code>filter</code> → nouveau tableau ; <code>find</code> → un élément ou <code>undefined</code>.</li><li>Nombres : <code>a - b</code> ; textes : <code>localeCompare</code>.</li><li><code>sort</code> modifie le tableau : trier une copie.</li></ul></div><button class="vers-q" type="button" data-th="tableaux">S’entraîner sur ce thème · 8 questions →</button></section><section class="chap" id="ch-fleches"><h2><span class="num">08</span>Fonctions fléchées : retour implicite ou bloc</h2><p>Une fonction fléchée a deux formes. <b>Sans accolades</b>, ce qui suit la flèche est renvoyé automatiquement. <b>Avec accolades</b>, c’est un bloc d’instructions : il faut écrire <code>return</code>, sinon la fonction renvoie <code>undefined</code>.</p><div class="tw"><table><tr><th>Écriture</th><th>Renvoie</th></tr><tr><td><code>(n) =&gt; n * 2</code></td><td><code>n * 2</code></td></tr><tr><td><code>(n) =&gt; { n * 2 }</code></td><td><code>undefined</code> (pas de return)</td></tr><tr><td><code>(n) =&gt; { return n * 2 }</code></td><td><code>n * 2</code></td></tr><tr><td><code>(c) =&gt; ({...c, choisi: true})</code></td><td>un objet : les parenthèses sont obligatoires</td></tr><tr><td><code>(c) =&gt; (&lt;li key={c}&gt;{c}&lt;/li&gt;)</code></td><td>du JSX sur plusieurs lignes</td></tr></table></div><div class="code"><div class="ch"><span>Exemple (JavaScript)</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">const</span> villes = [<span class="s">'Lille'</span>, <span class="s">'Dijon'</span>];
+
+<span class="k">const</span> rate = villes.map((ville) =&gt; {
+    ville.toUpperCase();            <span class="c">// calculé puis jeté</span>
+});                                 <span class="c">// [undefined, undefined]</span>
+
+<span class="k">const</span> ok1 = villes.map((ville) =&gt; ville.toUpperCase());           <span class="c">// ['LILLE', 'DIJON']</span>
+<span class="k">const</span> ok2 = villes.map((ville) =&gt; {
+    <span class="k">return</span> ville.toUpperCase();
+});</code></pre></div><h4>Une fonction est une valeur</h4><p><code>f</code> désigne la fonction ; <code>f()</code> l’<b>exécute</b> et vaut son résultat. Donner <code>f</code> à quelqu’un (une prop, <code>onClick</code>), c’est lui confier la fonction pour qu’il l’appelle plus tard.</p><div class="retenir"><b>À retenir</b><ul><li>Accolades = bloc = <code>return</code> obligatoire.</li><li>Objet renvoyé directement : <code>=&gt; ({ … })</code>.</li><li><code>f</code> = la fonction ; <code>f()</code> = son résultat.</li></ul></div><button class="vers-q" type="button" data-th="fleches">S’entraîner sur ce thème · 4 questions →</button></section><section class="chap" id="ch-evenements"><h2><span class="num">09</span>Événements : donner une fonction, pas son résultat</h2><p><code>onClick</code>, <code>onChange</code>, <code>onSubmit</code> attendent une <b>fonction</b>, que React appellera au moment de l’événement.</p><div class="tw"><table><tr><th>Écriture</th><th>Ce qui se passe</th></tr><tr><td><code>onClick={handleClick}</code></td><td>React appelle <code>handleClick</code> au clic</td></tr><tr><td><code>onClick={() =&gt; marquer(7)}</code></td><td>au clic, la fonction fléchée appelle <code>marquer(7)</code></td></tr><tr><td><code>onClick={marquer(7)}</code></td><td><code>marquer(7)</code> est exécutée <b>pendant le rendu</b>, à chaque rendu ; <code>onClick</code> reçoit son résultat (<code>undefined</code>), donc <b>rien au clic</b>. Si <code>marquer</code> change un state : boucle « Too many re-renders ».</td></tr></table></div><h4>Formulaires et boutons</h4><ul><li>Dans un <code>&lt;form&gt;</code>, un <code>&lt;button&gt;</code> sans <code>type</code> vaut <code>type="submit"</code> : un clic <b>envoie</b> le formulaire. Les autres boutons prennent <code>type="button"</code>.</li><li>Sans <code>event.preventDefault()</code> dans <code>onSubmit</code>, le navigateur envoie le formulaire et <b>recharge la page</b> : tout le state non sauvegardé est perdu.</li><li><code>event.target.value</code> = texte d’un champ ; <code>event.target.checked</code> = case cochée ou non.</li></ul><div class="code"><div class="ch"><span>src/components/Marque.tsx</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> {useState} <span class="k">from</span> <span class="s">"react"</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> Marque() {
+    <span class="k">const</span> [marques, setMarques] = useState&lt;number[]&gt;([]);
+
+    <span class="k">function</span> marquer(id: number) {
+        setMarques([...marques, id]);
+    }
+
+    <span class="k">return</span> (
+        &lt;&gt;
+            &lt;button <span class="k">type</span>=<span class="s">"button"</span> onClick={() =&gt; marquer(7)}&gt;Marquer le livre 7&lt;/button&gt;
+            &lt;p&gt;Marqués : {marques.join(<span class="s">', '</span>)}&lt;/p&gt;
+        &lt;/&gt;
+    )
+}</code></pre></div><div class="code"><div class="ch"><span>src/App.tsx (utilisation)</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> Marque <span class="k">from</span> <span class="s">"./components/Marque.tsx"</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> App() {
+    <span class="k">return</span> (
+        &lt;main&gt;
+            &lt;Marque/&gt;
+        &lt;/main&gt;
+    )
+}</code></pre></div><div class="retenir"><b>À retenir</b><ul><li>On donne une fonction : <code>onClick={f}</code> ou <code>onClick={() =&gt; f(x)}</code>.</li><li><code>onClick={f(x)}</code> exécute <code>f</code> au rendu.</li><li><code>type="button"</code> hors envoi ; <code>preventDefault()</code> dans <code>onSubmit</code>.</li></ul></div><button class="vers-q" type="button" data-th="evenements">S’entraîner sur ce thème · 5 questions →</button></section><section class="chap" id="ch-valeurs"><h2><span class="num">10</span>null, undefined, 0, '' : vrai, faux, comparaisons</h2><p>Dans un test (<code>if</code>, <code>&amp;&amp;</code>, ternaire), JavaScript convertit la valeur en vrai ou faux. Six valeurs comptent comme <b>faux</b> (« falsy ») : <code>false</code>, <code>0</code>, <code>''</code>, <code>null</code>, <code>undefined</code>, <code>NaN</code>. Tout le reste compte comme vrai, y compris <code>'0'</code>, <code>[]</code> et <code>{}</code>.</p><h4>null ou 0 : deux situations différentes</h4><p><code>null</code> veut dire « pas encore connu » ; <code>0</code> est une valeur connue. On teste donc <code>null</code> <b>d’abord</b>, puis la valeur.</p><div class="code"><div class="ch"><span>src/components/Stock.tsx</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">type</span> StockProps = {
+    quantite: number | <span class="k">null</span>
+}
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> Stock(props: StockProps) {
+    <span class="k">if</span> (props.quantite === <span class="k">null</span>) {
+        <span class="k">return</span> &lt;p&gt;Inconnu&lt;/p&gt;
+    }
+    <span class="k">return</span> &lt;p&gt;{props.quantite === 0 ? <span class="s">'Épuisé'</span> : <span class="s">'Disponible'</span>}&lt;/p&gt;
+}</code></pre></div><div class="code"><div class="ch"><span>src/App.tsx (utilisation)</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> Stock <span class="k">from</span> <span class="s">"./components/Stock.tsx"</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> App() {
+    <span class="k">return</span> (
+        &lt;main&gt;
+            &lt;Stock quantite={<span class="k">null</span>}/&gt;   <span class="c">{/* Inconnu */}</span>
+            &lt;Stock quantite={0}/&gt;      <span class="c">{/* Épuisé */}</span>
+            &lt;Stock quantite={4}/&gt;      <span class="c">{/* Disponible */}</span>
+        &lt;/main&gt;
+    )
+}</code></pre></div><h4>Valeurs de secours et comparaisons</h4><div class="tw"><table><tr><th>Écriture</th><th>Résultat</th><th>Pourquoi</th></tr><tr><td><code>0 || 10</code></td><td><code>10</code></td><td><code>||</code> remplace toute valeur fausse, <code>0</code> compris</td></tr><tr><td><code>0 ?? 10</code></td><td><code>0</code></td><td><code>??</code> remplace seulement <code>null</code> et <code>undefined</code></td></tr><tr><td><code>'' ?? 'Anonyme'</code></td><td><code>''</code></td><td>idem : le texte vide est gardé</td></tr><tr><td><code>concert?.artiste</code></td><td><code>undefined</code> si <code>concert</code> est <code>undefined</code></td><td><code>?.</code> évite l’erreur sur un objet absent</td></tr><tr><td><code>'5' === 5</code></td><td><code>false</code></td><td><code>===</code> compare sans convertir (toujours l’utiliser)</td></tr></table></div><div class="retenir"><b>À retenir</b><ul><li>Faux : <code>false 0 '' null undefined NaN</code>.</li><li><code>null</code> d’abord, puis la valeur.</li><li><code>??</code> garde <code>0</code> et <code>''</code>, <code>||</code> non.</li></ul></div><button class="vers-q" type="button" data-th="valeurs">S’entraîner sur ce thème · 5 questions →</button></section><section class="chap" id="ch-listes"><h2><span class="num">11</span>Listes et key</h2><p>Quand une liste change (ajout, suppression, tri), React doit savoir quel élément est lequel d’un rendu à l’autre. La <code>key</code> sert à ça : un identifiant <b>stable</b> (il ne change pas) et <b>unique</b> parmi les éléments de la liste.</p><ul><li>La <code>key</code> se met sur l’élément <b>renvoyé par le <code>map</code></b> : le <code>&lt;li&gt;</code>, ou le composant lui-même (<code>&lt;Carte key={c.id} …/&gt;</code>).</li><li>Mettre la <code>key</code> à l’intérieur du composant enfant ne sert à rien : l’avertissement reste.</li><li>L’index (<code>key={i}</code>) pose problème quand la liste est triée ou qu’on supprime un élément : les positions changent, React associe alors un ancien état au mauvais élément.</li><li><code>key</code> n’est pas une prop : l’enfant ne peut pas la lire. S’il a besoin de l’id, on le passe aussi en prop normale.</li></ul><div class="code"><div class="ch"><span>src/components/Programme.tsx</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">type</span> Concert = {
+    id: number
+    artiste: string
+}
+
+<span class="k">type</span> CarteProps = {
+    concert: Concert
+}
+
+<span class="k">function</span> Carte(props: CarteProps) {
+    <span class="k">return</span> &lt;li className=<span class="s">"show"</span>&gt;{props.concert.artiste}&lt;/li&gt;
+}
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> Programme() {
+    <span class="k">const</span> concerts: Concert[] = [
+        {id: 11, artiste: <span class="s">'Sillage'</span>},
+        {id: 24, artiste: <span class="s">'Alma Nova'</span>},
+    ];
+    <span class="k">return</span> (
+        &lt;ul&gt;
+            {concerts.map((concert) =&gt; (
+                &lt;Carte key={concert.id} concert={concert}/&gt;
+            ))}
+        &lt;/ul&gt;
+    )
+}</code></pre></div><div class="code"><div class="ch"><span>src/App.tsx (utilisation)</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> Programme <span class="k">from</span> <span class="s">"./components/Programme.tsx"</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> App() {
+    <span class="k">return</span> (
+        &lt;main&gt;
+            &lt;Programme/&gt;
+        &lt;/main&gt;
+    )
+}</code></pre></div><div class="retenir"><b>À retenir</b><ul><li><code>key</code> stable et unique, sur l’élément que renvoie le <code>map</code>.</li><li>Pas l’index si la liste bouge.</li></ul></div><button class="vers-q" type="button" data-th="listes">S’entraîner sur ce thème · 3 questions →</button></section><section class="chap" id="ch-formulaires"><h2><span class="num">12</span>Formulaires contrôlés</h2><p>Un champ <b>contrôlé</b> affiche la valeur d’un state (<code>value</code>) et met ce state à jour à chaque frappe (<code>onChange</code>). Le state est la seule source de vérité : on peut alors vider le champ, valider la saisie ou filtrer une liste pendant la frappe.</p><div class="tw"><table><tr><th>Champ</th><th>Lire</th><th>Écrire</th></tr><tr><td>texte, search</td><td><code>value={texte}</code></td><td><code>onChange={(event) =&gt; setTexte(event.target.value)}</code></td></tr><tr><td>case à cocher</td><td><code>checked={coche}</code></td><td><code>onChange={(event) =&gt; setCoche(event.target.checked)}</code></td></tr><tr><td>menu <code>&lt;select&gt;</code></td><td><code>value={choix}</code></td><td><code>onChange={(event) =&gt; setChoix(event.target.value as Choix)}</code></td></tr></table></div><h4>Brouillon et valeur acceptée</h4><p>Le champ change à chaque frappe ; la valeur « officielle » (le nom du pass) ne change qu’après une validation réussie. Ce sont donc <b>deux states</b> différents : le brouillon, dans le formulaire ; la valeur acceptée, là où elle est affichée.</p><div class="code"><div class="ch"><span>src/components/PassForm.tsx</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> {useState} <span class="k">from</span> <span class="s">"react"</span>;
+<span class="k">import</span> <span class="k">type</span> {SubmitEvent} <span class="k">from</span> <span class="s">"react"</span>;
+
+<span class="k">type</span> PassFormProps = {
+    onValider: (nom: string) =&gt; void
+}
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> PassForm(props: PassFormProps) {
+    <span class="k">const</span> [brouillon, setBrouillon] = useState(<span class="s">''</span>);
+    <span class="k">const</span> [erreur, setErreur] = useState(<span class="s">''</span>);
+
+    <span class="k">function</span> handleSubmit(event: SubmitEvent&lt;HTMLFormElement&gt;) {
+        event.preventDefault();               <span class="c">// pas de rechargement</span>
+        <span class="k">const</span> nom = brouillon.trim();         <span class="c">// nettoyer AVANT de mesurer</span>
+        <span class="k">if</span> (nom.length &lt; 2) {
+            setErreur(<span class="s">'Saisissez au moins 2 caractères.'</span>);
+            <span class="k">return</span>;                           <span class="c">// le brouillon est conservé</span>
+        }
+        props.onValider(nom);
+        setBrouillon(<span class="s">''</span>);
+        setErreur(<span class="s">''</span>);
+    }
+
+    <span class="k">return</span> (
+        &lt;form className=<span class="s">"pass"</span> onSubmit={handleSubmit}&gt;
+            &lt;label&gt;
+                Nom du pass
+                &lt;input value={brouillon} onChange={(event) =&gt; setBrouillon(event.target.value)}/&gt;
+            &lt;/label&gt;
+            &lt;button <span class="k">type</span>=<span class="s">"submit"</span>&gt;Enregistrer&lt;/button&gt;
+            {erreur !== <span class="s">''</span> &amp;&amp; &lt;p className=<span class="s">"error"</span>&gt;{erreur}&lt;/p&gt;}
+        &lt;/form&gt;
+    )
+}</code></pre></div><div class="code"><div class="ch"><span>src/App.tsx (utilisation)</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> PassForm <span class="k">from</span> <span class="s">"./components/PassForm.tsx"</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> App() {
+    <span class="k">return</span> (
+        &lt;main&gt;
+            &lt;PassForm onValider={(nom) =&gt; console.log(nom)}/&gt;
+        &lt;/main&gt;
+    )
+}</code></pre></div><div class="note"><b>Piège</b> · <code>value</code> sans <code>onChange</code> : le champ reste figé. <code>onChange</code> sans <code>value</code> : impossible de le vider après l’envoi.</div><div class="retenir"><b>À retenir</b><ul><li>Contrôlé = <code>value</code> + <code>onChange</code>.</li><li><code>onSubmit</code> sur le <code>&lt;form&gt;</code> (clic et Entrée) + <code>preventDefault()</code>.</li><li><code>trim()</code> avant de tester la longueur.</li></ul></div><button class="vers-q" type="button" data-th="formulaires">S’entraîner sur ce thème · 5 questions →</button></section><section class="chap" id="ch-ou-state"><h2><span class="num">13</span>Où mettre le state ?</h2><p>Les données <b>descendent</b> (props), les événements <b>remontent</b> (fonctions en props). Un state placé trop bas ne peut pas être lu par un composant voisin ; placé trop haut, il oblige à tout relayer. La règle tient en trois questions.</p><ol><li><b>Qui affiche</b> cette valeur ?</li><li><b>Qui la modifie</b> ?</li><li>Le state va dans le <b>premier composant qui contient les deux</b>. Ceux qui l’affichent reçoivent la <b>valeur</b> ; ceux qui la modifient reçoivent une <b>fonction</b>.</li></ol><h4>Deux cas particuliers</h4><ul><li><b>Doit survivre à un changement de page</b> (<code>Link</code>) : au-dessus de <code>&lt;Routes&gt;</code>, donc dans <code>App</code>. Quand l’adresse change, <code>Routes</code> retire la page affichée et son state disparaît avec elle.</li><li><b>Valeur calculable</b> (compteur, total, liste filtrée) : pas de state, une <code>const</code> calculée là où on en a besoin.</li></ul><div class="tw"><table><tr><th>Valeur (sujet Plein Air)</th><th>Affichée par</th><th>Modifiée par</th><th>State dans</th></tr><tr><td>Nom du pass</td><td>le bandeau, écrit dans App</td><td>le formulaire</td><td><code>App</code></td></tr><tr><td>Concerts choisis</td><td>les cartes, le compteur</td><td>les cartes</td><td><code>App</code> (survit à la fiche)</td></tr><tr><td>Texte de recherche</td><td>la page</td><td>la page</td><td>la page</td></tr><tr><td>Brouillon du nom</td><td>le formulaire</td><td>le formulaire</td><td>le formulaire</td></tr><tr><td>Compteur « 2 / 4 »</td><td>—</td><td>—</td><td>aucun : <code>filter(…).length</code></td></tr></table></div><h4>Le relais sur trois niveaux</h4><p>Le bandeau est écrit <b>directement dans App</b> : il lit <code>nom</code> sans rien recevoir. Seul le formulaire est loin : App → page → formulaire. La page se contente de <b>relayer</b> la fonction, sans parenthèses.</p><div class="code"><div class="ch"><span>src/pages/ProgrammePage.tsx</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> PassForm <span class="k">from</span> <span class="s">"../components/PassForm.tsx"</span>;
+
+<span class="k">type</span> ProgrammePageProps = {
+    onValiderNom: (nom: string) =&gt; void
+}
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> ProgrammePage(props: ProgrammePageProps) {
+    <span class="k">return</span> (
+        &lt;&gt;
+            &lt;PassForm onValider={props.onValiderNom}/&gt;
+            &lt;section&gt;
+                &lt;h2&gt;Concerts&lt;/h2&gt;
+            &lt;/section&gt;
+        &lt;/&gt;
+    )
+}</code></pre></div><div class="code"><div class="ch"><span>src/components/PassForm.tsx</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> {useState} <span class="k">from</span> <span class="s">"react"</span>;
+<span class="k">import</span> <span class="k">type</span> {SubmitEvent} <span class="k">from</span> <span class="s">"react"</span>;
+
+<span class="k">type</span> PassFormProps = {
+    onValider: (nom: string) =&gt; void
+}
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> PassForm(props: PassFormProps) {
+    <span class="k">const</span> [brouillon, setBrouillon] = useState(<span class="s">''</span>);
+
+    <span class="k">function</span> handleSubmit(event: SubmitEvent&lt;HTMLFormElement&gt;) {
+        event.preventDefault();
+        props.onValider(brouillon.trim());
+        setBrouillon(<span class="s">''</span>);
+    }
+
+    <span class="k">return</span> (
+        &lt;form onSubmit={handleSubmit}&gt;
+            &lt;input value={brouillon} onChange={(event) =&gt; setBrouillon(event.target.value)}/&gt;
+            &lt;button <span class="k">type</span>=<span class="s">"submit"</span>&gt;Enregistrer&lt;/button&gt;
+        &lt;/form&gt;
+    )
+}</code></pre></div><div class="code"><div class="ch"><span>src/App.tsx</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> {useState} <span class="k">from</span> <span class="s">"react"</span>;
+<span class="k">import</span> ProgrammePage <span class="k">from</span> <span class="s">"./pages/ProgrammePage.tsx"</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> App() {
+    <span class="k">const</span> [nom, setNom] = useState(<span class="s">''</span>);      <span class="c">// affiché ici, modifié dans le formulaire</span>
+
+    <span class="k">return</span> (
+        &lt;main className=<span class="s">"page"</span>&gt;
+            &lt;header className=<span class="s">"hero"</span>&gt;
+                &lt;h1&gt;Plein Air&lt;/h1&gt;
+                &lt;strong&gt;{nom === <span class="s">''</span> ? <span class="s">'Mon programme'</span> : <span class="s">`Pass de ${nom}`</span>}&lt;/strong&gt;
+            &lt;/header&gt;
+            &lt;ProgrammePage onValiderNom={setNom}/&gt;
+        &lt;/main&gt;
+    )
+}</code></pre></div><div class="note"><b>Piège</b> · Ne crée pas un composant <code>Header</code> avec son propre state pour le nom : le formulaire ne pourrait pas le modifier. Un state qui doit être partagé ne vit jamais dans un des deux composants qui le partagent.</div><div class="retenir"><b>À retenir</b><ul><li>Qui affiche ? Qui modifie ? → premier parent commun.</li><li>Survit à la navigation → <code>App</code>, au-dessus de <code>&lt;Routes&gt;</code>.</li><li>Valeur → à ceux qui affichent ; fonction → à ceux qui modifient.</li></ul></div><button class="vers-q" type="button" data-th="ou-state">S’entraîner sur ce thème · 5 questions →</button></section><section class="chap" id="ch-effets"><h2><span class="num">14</span>useEffect : synchroniser avec l’extérieur</h2><p>Un effet est du code exécuté <b>après</b> l’affichage, pour mettre quelque chose <b>hors de React</b> en accord avec le state : <code>localStorage</code>, un <code>fetch</code>, un minuteur, le titre de l’onglet. Le tableau de dépendances dit <b>quand</b> le relancer.</p><div class="tw"><table><tr><th>Écriture</th><th>Exécuté</th></tr><tr><td><code>useEffect(f)</code></td><td>après <b>chaque</b> rendu</td></tr><tr><td><code>useEffect(f, [])</code></td><td>une fois, après le premier affichage</td></tr><tr><td><code>useEffect(f, [nom])</code></td><td>après le premier affichage, puis chaque fois que <code>nom</code> a changé</td></tr></table></div><h4>Le nettoyage</h4><p>L’effet peut <b>renvoyer une fonction</b> : React l’appelle avant de relancer l’effet et quand le composant disparaît. Elle sert à arrêter un minuteur ou à <b>ignorer</b> une réponse arrivée trop tard. Le nettoyage n’annule pas une requête déjà partie : la réponse arrive quand même, mais on n’en tient plus compte.</p><div class="code"><div class="ch"><span>src/components/Chrono.tsx</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> {useEffect, useState} <span class="k">from</span> <span class="s">"react"</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> Chrono() {
+    <span class="k">const</span> [secondes, setSecondes] = useState(0);
+
+    useEffect(() =&gt; {
+        <span class="k">const</span> minuteur = setInterval(() =&gt; {
+            setSecondes((avant) =&gt; avant + 1);
+        }, 1000);
+        <span class="k">return</span> () =&gt; clearInterval(minuteur);   <span class="c">// nettoyage</span>
+    }, []);
+
+    useEffect(() =&gt; {
+        document.title = <span class="s">`${secondes} s`</span>;
+    }, [secondes]);
+
+    <span class="k">return</span> &lt;p&gt;{secondes} s&lt;/p&gt;
+}</code></pre></div><div class="code"><div class="ch"><span>src/App.tsx (utilisation)</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> Chrono <span class="k">from</span> <span class="s">"./components/Chrono.tsx"</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> App() {
+    <span class="k">return</span> (
+        &lt;main&gt;
+            &lt;Chrono/&gt;
+        &lt;/main&gt;
+    )
+}</code></pre></div><h4>Ignorer une réponse arrivée trop tard</h4><div class="code"><div class="ch"><span>Exemple</span><button class="cp" type="button">Copier</button></div><pre><code>useEffect(() =&gt; {
+    <span class="k">let</span> ignorer = <span class="k">false</span>;
+    chargerScore((valeur) =&gt; {
+        <span class="k">if</span> (!ignorer) setScore(valeur);   <span class="c">// le panneau existe encore ?</span>
+    });
+    <span class="k">return</span> () =&gt; { ignorer = <span class="k">true</span>; };     <span class="c">// le panneau disparaît</span>
+}, []);</code></pre></div><ul><li>Si le panneau disparaît avant la réponse : le nettoyage met <code>ignorer</code> à <code>true</code> ; la réponse arrive, la fonction s’exécute, mais <b>n’appelle pas</b> <code>setScore</code>.</li><li>La fonction donnée à <code>useEffect</code> ne peut pas être <code>async</code> (elle renverrait une promesse au lieu d’un nettoyage) : on écrit une fonction <code>async</code> <b>à l’intérieur</b> et on l’appelle.</li><li>Pas d’effet pour calculer une valeur dérivée, ni pour réagir à un clic : ça va dans le rendu ou dans le gestionnaire.</li><li>En développement, StrictMode lance l’effet, le nettoie, puis le relance une fois : un effet bien nettoyé ne voit pas la différence.</li></ul><div class="retenir"><b>À retenir</b><ul><li>Effet = après l’affichage, pour l’extérieur.</li><li>Sans tableau : chaque rendu ; <code>[]</code> : une fois ; <code>[x]</code> : quand <code>x</code> change.</li><li>Le nettoyage s’exécute avant le prochain effet et à la disparition.</li></ul></div><button class="vers-q" type="button" data-th="effets">S’entraîner sur ce thème · 8 questions →</button></section><section class="chap" id="ch-async"><h2><span class="num">15</span>Asynchrone : promesses, await et fetch</h2><p>Une opération longue (réseau, minuteur) ne bloque pas la page : elle renvoie une <b>promesse</b>, un résultat qui arrivera plus tard. Dans une fonction <code>async</code>, <code>await promesse</code> attend ce résultat ; pendant ce temps, le reste du programme continue.</p><div class="code"><div class="ch"><span>Exemple (JavaScript) : ordre d’affichage</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">async</span> <span class="k">function</span> charger() {
+    console.log(<span class="s">'B'</span>);
+    <span class="k">await</span> fetch(<span class="s">'/data/concerts.json'</span>);
+    console.log(<span class="s">'D'</span>);     <span class="c">// seulement quand la réponse est arrivée</span>
+}
+
+console.log(<span class="s">'A'</span>);
+charger();
+console.log(<span class="s">'C'</span>);
+<span class="c">// Console : A, B, C, D</span></code></pre></div><h4>Ce que fait vraiment fetch</h4><div class="tw"><table><tr><th>Situation</th><th>Promesse de `fetch`</th><th>Conséquence</th></tr><tr><td>réponse 200</td><td>résolue, <code>response.ok</code> vaut <code>true</code></td><td>on lit <code>await response.json()</code></td></tr><tr><td>réponse 404 ou 500</td><td><b>résolue</b> aussi, <code>response.ok</code> vaut <code>false</code></td><td>c’est <b>notre</b> <code>throw</code> qui envoie dans <code>catch</code></td></tr><tr><td>pas de réseau, serveur injoignable</td><td><b>rejetée</b></td><td>on arrive directement dans <code>catch</code></td></tr><tr><td>le contenu n’est pas du JSON</td><td><code>response.json()</code> est rejetée</td><td><code>catch</code> (« Unexpected token »)</td></tr></table></div><p>Après un <code>throw</code>, les lignes suivantes du <code>try</code> sont sautées et le <code>catch</code> s’exécute. <code>response.json()</code> renvoie elle aussi une promesse : sans <code>await</code>, on obtient la promesse, pas les données.</p><div class="code"><div class="ch"><span>src/components/Recettes.tsx</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> {useEffect, useState} <span class="k">from</span> <span class="s">"react"</span>;
+
+<span class="k">type</span> Status = <span class="s">'loading'</span> | <span class="s">'success'</span> | <span class="s">'error'</span>
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> Recettes() {
+    <span class="k">const</span> [status, setStatus] = useState&lt;Status&gt;(<span class="s">'loading'</span>);
+    <span class="k">const</span> [noms, setNoms] = useState&lt;string[]&gt;([]);
+
+    useEffect(() =&gt; {
+        <span class="k">async</span> <span class="k">function</span> charger() {
+            <span class="k">try</span> {
+                <span class="k">const</span> response = <span class="k">await</span> fetch(<span class="s">'/data/recettes.json'</span>);
+                <span class="k">if</span> (!response.ok) {
+                    <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">'Lecture impossible'</span>);   <span class="c">// 404 → catch</span>
+                }
+                <span class="k">const</span> data: string[] = <span class="k">await</span> response.json();
+                setNoms(data);
+                setStatus(<span class="s">'success'</span>);
+            } <span class="k">catch</span> {
+                setStatus(<span class="s">'error'</span>);
+            }
+        }
+
+        charger();
+    }, []);
+
+    <span class="k">if</span> (status === <span class="s">'loading'</span>) <span class="k">return</span> &lt;p role=<span class="s">"status"</span>&gt;Chargement…&lt;/p&gt;
+    <span class="k">if</span> (status === <span class="s">'error'</span>) <span class="k">return</span> &lt;p role=<span class="s">"alert"</span>&gt;Erreur&lt;/p&gt;
+    <span class="k">return</span> &lt;ul&gt;{noms.map((nom) =&gt; &lt;li key={nom}&gt;{nom}&lt;/li&gt;)}&lt;/ul&gt;
+}</code></pre></div><div class="code"><div class="ch"><span>src/App.tsx (utilisation)</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> Recettes <span class="k">from</span> <span class="s">"./components/Recettes.tsx"</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> App() {
+    <span class="k">return</span> (
+        &lt;main&gt;
+            &lt;Recettes/&gt;
+        &lt;/main&gt;
+    )
+}</code></pre></div><div class="note"><b>Piège</b> · Avec Vite en développement, un fichier absent de <code>public/</code> ne donne pas 404 : Vite renvoie <code>index.html</code> avec le statut 200. <code>response.ok</code> vaut donc <code>true</code>, et c’est <code>response.json()</code> qui échoue (« Unexpected token '&lt;' ») : on arrive quand même dans <code>catch</code>, mais pour une autre raison.</div><div class="retenir"><b>À retenir</b><ul><li><code>fetch</code> ne rejette pas sur 404 : tester <code>response.ok</code>.</li><li><code>throw</code> → saute au <code>catch</code>.</li><li><code>await response.json()</code>.</li></ul></div><button class="vers-q" type="button" data-th="async">S’entraîner sur ce thème · 7 questions →</button></section><section class="chap" id="ch-router"><h2><span class="num">16</span>React Router : plusieurs pages dans une seule</h2><p>L’application n’a qu’<b>un seul</b> fichier HTML. Le routeur lit l’adresse et choisit quel composant afficher. Changer d’adresse avec <code>Link</code> ne recharge pas la page : le state de <code>App</code> est conservé.</p><div class="tw"><table><tr><th>Élément</th><th>Rôle</th></tr><tr><td><code>&lt;BrowserRouter&gt;</code></td><td>branche le routeur (dans <code>main.tsx</code>, autour de <code>&lt;App/&gt;</code>)</td></tr><tr><td><code>&lt;Routes&gt;</code> + <code>&lt;Route path element&gt;</code></td><td>affiche l’élément de la route qui correspond à l’adresse</td></tr><tr><td><code>path="*"</code></td><td>route de secours : toute adresse inconnue</td></tr><tr><td><code>&lt;Link to="/"&gt;</code></td><td>lien sans rechargement (un <code>&lt;a href&gt;</code> recharge tout et vide le state)</td></tr><tr><td><code>useParams()</code></td><td>lit les morceaux variables (<code>:id</code>) de l’adresse, <b>toujours en texte</b></td></tr><tr><td><code>&lt;NavLink&gt;</code></td><td>un <code>Link</code> qui reçoit la classe <code>active</code> sur la page affichée (<code>end</code> : adresse exacte)</td></tr><tr><td><code>&lt;Outlet/&gt;</code></td><td>dans un parent, l’endroit où s’affiche la sous-route</td></tr></table></div><h4>Deux sortes d’« introuvable »</h4><ul><li><code>/contact</code> ne correspond à aucune route → la route <code>*</code> (« Page introuvable »).</li><li><code>/concerts/999</code> correspond bien à <code>/concerts/:id</code> → c’est la <b>page fiche</b> qui ne trouve rien : <code>find</code> renvoie <code>undefined</code> (« Concert introuvable »).</li></ul><h4>Routes imbriquées</h4><p>Le parent s’affiche <b>et</b>, à la place de son <code>&lt;Outlet/&gt;</code>, l’enfant qui correspond. La route <code>index</code> est l’enfant affiché à l’adresse exacte du parent.</p><div class="tw"><table><tr><th>Adresse</th><th>Affichage avec les routes ci-dessous</th></tr><tr><td><code>/club</code></td><td>le menu de <code>Club</code> + <code>Actus</code></td></tr><tr><td><code>/club/horaires</code></td><td>le menu de <code>Club</code> + <code>Horaires</code></td></tr><tr><td><code>/horaires</code></td><td><code>Introuvable</code></td></tr></table></div><div class="code"><div class="ch"><span>src/pages/Club.tsx</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> {NavLink, Outlet} <span class="k">from</span> <span class="s">"react-router"</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> Club() {
+    <span class="k">return</span> (
+        &lt;section&gt;
+            &lt;nav&gt;
+                &lt;NavLink to=<span class="s">"/club"</span> end&gt;Actus&lt;/NavLink&gt;
+                &lt;NavLink to=<span class="s">"/club/horaires"</span>&gt;Horaires&lt;/NavLink&gt;
+            &lt;/nav&gt;
+            &lt;Outlet/&gt;
+        &lt;/section&gt;
+    )
+}</code></pre></div><div class="code"><div class="ch"><span>src/pages/Fiche.tsx</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> {Link, useParams} <span class="k">from</span> <span class="s">"react-router"</span>;
+
+<span class="k">const</span> concerts = [
+    {id: 24, artiste: <span class="s">'Alma Nova'</span>},
+    {id: 37, artiste: <span class="s">'Mirage'</span>},
+];
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> Fiche() {
+    <span class="k">const</span> {id} = useParams();                                  <span class="c">// '37' : du texte</span>
+    <span class="k">const</span> concert = concerts.find((c) =&gt; c.id === Number(id)); <span class="c">// Number !</span>
+
+    <span class="k">if</span> (concert === <span class="k">undefined</span>) {
+        <span class="k">return</span> &lt;h2&gt;Concert introuvable&lt;/h2&gt;
+    }
+    <span class="k">return</span> (
+        &lt;&gt;
+            &lt;h2&gt;{concert.artiste}&lt;/h2&gt;
+            &lt;Link to=<span class="s">"/"</span>&gt;Retour au programme&lt;/Link&gt;
+        &lt;/&gt;
+    )
+}</code></pre></div><div class="code"><div class="ch"><span>src/App.tsx</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> {Route, Routes} <span class="k">from</span> <span class="s">"react-router"</span>;
+<span class="k">import</span> Club <span class="k">from</span> <span class="s">"./pages/Club.tsx"</span>;
+<span class="k">import</span> Fiche <span class="k">from</span> <span class="s">"./pages/Fiche.tsx"</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> App() {
+    <span class="k">return</span> (
+        &lt;main&gt;
+            &lt;Routes&gt;
+                &lt;Route path=<span class="s">"/"</span> element={&lt;h2&gt;Programme&lt;/h2&gt;}/&gt;
+                &lt;Route path=<span class="s">"/concerts/:id"</span> element={&lt;Fiche/&gt;}/&gt;
+                &lt;Route path=<span class="s">"/club"</span> element={&lt;Club/&gt;}&gt;
+                    &lt;Route index element={&lt;p&gt;Actus&lt;/p&gt;}/&gt;
+                    &lt;Route path=<span class="s">"horaires"</span> element={&lt;p&gt;Horaires&lt;/p&gt;}/&gt;
+                &lt;/Route&gt;
+                &lt;Route path=<span class="s">"*"</span> element={&lt;h2&gt;Page introuvable&lt;/h2&gt;}/&gt;
+            &lt;/Routes&gt;
+        &lt;/main&gt;
+    )
+}</code></pre></div><div class="retenir"><b>À retenir</b><ul><li><code>Link</code>, jamais <code>&lt;a href&gt;</code> entre les pages.</li><li><code>useParams</code> donne du texte : <code>Number(id)</code>.</li><li>Sans <code>&lt;Outlet/&gt;</code>, les sous-routes ne s’affichent pas.</li></ul></div><button class="vers-q" type="button" data-th="router">S’entraîner sur ce thème · 8 questions →</button></section><section class="chap" id="ch-typescript"><h2><span class="num">17</span>TypeScript pour React</h2><p>TypeScript vérifie le code <b>avant</b> l’exécution, puis les types disparaissent : le navigateur reçoit du JavaScript. Un type ne convertit donc jamais une valeur.</p><div class="tw"><table><tr><th>Écriture</th><th>Sens</th></tr><tr><td><code>statut: 'review' | 'approved'</code></td><td>union : seulement ces valeurs</td></tr><tr><td><code>copies: number | null</code></td><td>un nombre ou « pas encore connu »</td></tr><tr><td><code>titre?: string</code></td><td>prop facultative : <code>string | undefined</code>, le parent peut l’omettre</td></tr><tr><td><code>onSupprimer: (id: number) =&gt; void</code></td><td>une fonction qui reçoit un nombre et ne renvoie rien</td></tr><tr><td><code>useState&lt;Concert[]&gt;([])</code></td><td>précise le contenu d’un state qui démarre vide</td></tr><tr><td><code>valeur as Filtre</code></td><td>dit à TS « fais-moi confiance » : ne vérifie ni ne convertit</td></tr><tr><td><code>Number('37')</code></td><td>convertit vraiment le texte en nombre (<code>37</code>)</td></tr></table></div><h4>Le rétrécissement après un test</h4><p>Après <code>if (quantite === null) return …</code>, TypeScript sait que <code>quantite</code> est un <code>number</code> dans la suite. Même chose après <code>if (concert === undefined) return …</code> : on peut lire <code>concert.artiste</code> sans erreur.</p><h4>Les types d’événement</h4><div class="code"><div class="ch"><span>src/components/Champs.tsx</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> {useState} <span class="k">from</span> <span class="s">"react"</span>;
+<span class="k">import</span> <span class="k">type</span> {ChangeEvent, SubmitEvent} <span class="k">from</span> <span class="s">"react"</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> Champs() {
+    <span class="k">const</span> [texte, setTexte] = useState(<span class="s">''</span>);
+
+    <span class="k">function</span> handleChange(event: ChangeEvent&lt;HTMLInputElement&gt;) {
+        setTexte(event.target.value);
+    }
+
+    <span class="k">function</span> handleSubmit(event: SubmitEvent&lt;HTMLFormElement&gt;) {
+        event.preventDefault();
+    }
+
+    <span class="k">return</span> (
+        &lt;form onSubmit={handleSubmit}&gt;
+            &lt;input value={texte} onChange={handleChange}/&gt;
+        &lt;/form&gt;
+    )
+}</code></pre></div><div class="code"><div class="ch"><span>src/App.tsx (utilisation)</span><button class="cp" type="button">Copier</button></div><pre><code><span class="k">import</span> Champs <span class="k">from</span> <span class="s">"./components/Champs.tsx"</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">function</span> App() {
+    <span class="k">return</span> (
+        &lt;main&gt;
+            &lt;Champs/&gt;
+        &lt;/main&gt;
+    )
+}</code></pre></div><div class="note"><b>Piège</b> · <code>useState([])</code> sans type donne un tableau de <code>never</code> : <code>setListe([concert])</code> est refusé. Écris <code>useState&lt;Concert[]&gt;([])</code>.</div><div class="retenir"><b>À retenir</b><ul><li>Les types n’existent plus à l’exécution.</li><li><code>as</code> ne convertit pas ; <code>Number()</code> oui.</li><li>Après un test <code>null</code> / <code>undefined</code>, le type se rétrécit.</li></ul></div><button class="vers-q" type="button" data-th="typescript">S’entraîner sur ce thème · 5 questions →</button></section><section class="chap" id="ch-outils"><h2><span class="num">18</span>L’outillage : Vite, npm et le projet</h2><div class="tw"><table><tr><th>Élément</th><th>Rôle</th></tr><tr><td><code>package.json</code></td><td>nom du projet, dépendances, scripts (<code>dev</code>, <code>build</code>, <code>lint</code>)</td></tr><tr><td><code>npm install</code></td><td>télécharge les dépendances dans <code>node_modules</code></td></tr><tr><td><code>node_modules/</code></td><td>jamais rendu ni versionné : on le recrée avec <code>npm install</code></td></tr><tr><td><code>npm run dev</code></td><td>serveur de développement, page mise à jour à chaque enregistrement</td></tr><tr><td><code>npm run build</code></td><td>produit <code>dist/</code> : les fichiers statiques à mettre en ligne</td></tr><tr><td><code>index.html</code></td><td>une seule page, avec <code>&lt;div id="root"&gt;</code></td></tr><tr><td><code>src/main.tsx</code></td><td>monte <code>&lt;App/&gt;</code> dans <code>#root</code>, avec <code>StrictMode</code> et <code>BrowserRouter</code></td></tr><tr><td><code>public/</code></td><td>servi tel quel à la racine : <code>public/data/a.json</code> → <code>/data/a.json</code></td></tr><tr><td><code>src/</code></td><td>le code, importé et compilé par Vite</td></tr></table></div><div class="retenir"><b>À retenir</b><ul><li><code>npm install</code> puis <code>npm run dev</code>.</li><li>On rend le projet sans <code>node_modules</code> ni <code>dist</code>.</li><li><code>public/x</code> s’adresse <code>/x</code>.</li></ul></div><button class="vers-q" type="button" data-th="outils">S’entraîner sur ce thème · 2 questions →</button></section></div>
+  </div>
+</section>
+
+<section class="vue" id="entrainer">
+  <div class="zone">
+    <div class="filtres">
+      <div class="rang" id="ch-th"><span>Thème</span><button class="chip on" type="button" data-th="">Tous les thèmes</button><button class="chip" type="button" data-th="rendu">Le rendu</button><button class="chip" type="button" data-th="jsx">JSX</button><button class="chip" type="button" data-th="props">Props</button><button class="chip" type="button" data-th="modules">Modules</button><button class="chip" type="button" data-th="state">useState</button><button class="chip" type="button" data-th="immutabilite">Immutabilité</button><button class="chip" type="button" data-th="tableaux">Tableaux</button><button class="chip" type="button" data-th="fleches">Fonctions fléchées</button><button class="chip" type="button" data-th="evenements">Événements</button><button class="chip" type="button" data-th="valeurs">Valeurs et tests</button><button class="chip" type="button" data-th="listes">Listes et key</button><button class="chip" type="button" data-th="formulaires">Formulaires</button><button class="chip" type="button" data-th="ou-state">Où mettre le state</button><button class="chip" type="button" data-th="effets">useEffect</button><button class="chip" type="button" data-th="async">Asynchrone</button><button class="chip" type="button" data-th="router">React Router</button><button class="chip" type="button" data-th="typescript">TypeScript</button><button class="chip" type="button" data-th="outils">Outillage</button><button class="chip rouge" type="button" id="chip-err">Mes erreurs (0)</button></div>
+      <div class="rang" id="ch-type"><span>Format</span><button class="chip on" type="button" data-type="">Tous</button><button class="chip" type="button" data-type="qcm">QCM</button><button class="chip" type="button" data-type="lecture">Lecture de code</button><button class="chip" type="button" data-type="diag">Diagnostic</button></div>
+    </div>
+    <div class="barre"><span id="info"></span><span><button class="btn" type="button" id="melanger">Recommencer</button> <button class="btn" type="button" id="prec">← Précédente</button> <button class="btn prim" type="button" id="suiv">Suivante →</button></span></div>
+    <div id="question"></div>
+    <p class="intro">Clavier : <b>A B C D</b> pour répondre, <b>→</b> ou <b>Entrée</b> pour la suivante. Une erreur est ajoutée à « Mes erreurs » et en sort quand tu réponds juste.</p>
+  </div>
+</section>
+
+<section class="vue" id="examen">
+  <div class="zone">
+    <p class="intro">Au format de l’évaluation : <b>8 QCM</b>, <b>2 lectures de code</b>, <b>2 diagnostics</b>, tirés au hasard. Réponds à tout sans regarder le cours, puis <b>Corriger</b>. Les réponses courtes se notent toi-même avec la correction sous les yeux.</p>
+    <div class="barre"><span></span><span><button class="btn" type="button" id="nouveau">Nouveau sujet</button> <button class="btn prim" type="button" id="corriger" disabled>Corriger</button></span></div>
+    <div id="score-exam"></div>
+    <div id="sujet"><div class="vide">Clique sur « Nouveau sujet ».</div></div>
+  </div>
+</section>
+
+<script>
+(function(){
+var Q = [{"id": "r1", "type": "qcm", "th": "rendu", "thl": "Le rendu", "titre": "Compteur oublieux", "enonce": "Après trois clics sur le bouton, qu’affiche-t-il ?", "code": "<span class=\"k\">function<\/span> Like() {\n    <span class=\"k\">let<\/span> total = 0;\n    <span class=\"k\">return<\/span> (\n        &lt;button <span class=\"k\">type<\/span>=<span class=\"s\">\"button\"<\/span> onClick={() =&gt; { total = total + 1; }}&gt;\n            {total}\n        &lt;/button&gt;\n    )\n}", "opts": ["0", "1", "3", "Une erreur"], "rep": 0, "expl": "Modifier une variable <code>let<\/code> ne déclenche aucun rendu, donc l’affichage ne bouge pas. Et même si un rendu avait lieu, <code>total<\/code> repartirait de 0. La mémoire d’un composant, c’est <code>useState<\/code>."}, {"id": "r2", "type": "qcm", "th": "rendu", "thl": "Le rendu", "titre": "Déclencheurs", "enonce": "Laquelle de ces actions ne provoque PAS de nouveau rendu de <code>Carte<\/code> ?", "code": "", "opts": ["Le setter d’un state de <code>Carte<\/code> est appelé avec une nouvelle valeur.", "Le parent de <code>Carte<\/code> refait un rendu.", "Une variable <code>let<\/code> de <code>Carte<\/code> est modifiée dans un <code>onClick<\/code>.", "Le parent donne une nouvelle valeur à une prop de <code>Carte<\/code>."], "rep": 2, "expl": "React ne surveille que le state et les rendus du parent. Une variable ordinaire modifiée ne le prévient pas."}, {"id": "r3", "type": "qcm", "th": "rendu", "thl": "Le rendu", "titre": "Double message", "enonce": "En développement, un <code>console.log<\/code> placé au début d’un composant s’affiche deux fois au chargement. Pourquoi ?", "code": "", "opts": ["Le composant est importé deux fois.", "<code>StrictMode<\/code> appelle volontairement le composant deux fois pour repérer les rendus impurs.", "Le navigateur recharge la page deux fois.", "<code>useState<\/code> est mal placé et réinitialise le composant."], "rep": 1, "expl": "<code>&lt;StrictMode&gt;<\/code> (dans <code>main.tsx<\/code>) double les rendus et les effets en développement seulement. C’est normal et ça disparaît après <code>npm run build<\/code>."}, {"id": "j1", "type": "qcm", "th": "jsx", "thl": "JSX", "titre": "Places restantes", "enonce": "Qu’affiche la <code>div<\/code> ?", "code": "<span class=\"k\">const<\/span> places = 0;\n\n&lt;div&gt;{places &amp;&amp; &lt;p&gt;Il reste {places} places&lt;/p&gt;}&lt;/div&gt;", "opts": ["Rien", "0", "Il reste 0 places", "false"], "rep": 1, "expl": "<code>0 &amp;&amp; …<\/code> vaut <code>0<\/code> (le premier faux rencontré), et React affiche les nombres. Écrire <code>places &gt; 0 &amp;&amp; …<\/code> pour n’afficher rien."}, {"id": "j2", "type": "qcm", "th": "jsx", "thl": "JSX", "titre": "Classe CSS", "enonce": "Quel attribut applique la classe CSS <code>show<\/code> à un <code>li<\/code> en JSX ?", "code": "", "opts": ["<code>class=\"show\"<\/code>", "<code>className=\"show\"<\/code>", "<code>css=\"show\"<\/code>", "<code>style=\"show\"<\/code>"], "rep": 1, "expl": "<code>class<\/code> est un mot réservé de JavaScript : en JSX on écrit <code>className<\/code>."}, {"id": "j3", "type": "qcm", "th": "jsx", "thl": "JSX", "titre": "Entre accolades", "enonce": "Laquelle de ces écritures est valide entre les accolades du JSX ?", "code": "", "opts": ["<code>{if (ok) { 'Oui' }}<\/code>", "<code>{for (const c of liste) c}<\/code>", "<code>{ok ? 'Oui' : 'Non'}<\/code>", "<code>{const t = 'Oui'}<\/code>"], "rep": 2, "expl": "Entre <code>{ }<\/code> : une expression (qui produit une valeur). <code>if<\/code>, <code>for<\/code> et <code>const<\/code> sont des instructions : elles vont avant le <code>return<\/code>."}, {"id": "j4", "type": "qcm", "th": "jsx", "thl": "JSX", "titre": "Objet affiché", "enonce": "Que se passe-t-il à l’affichage ?", "code": "<span class=\"k\">const<\/span> concert = { artist: <span class=\"s\">'Mirage'<\/span>, stage: <span class=\"s\">'La Prairie'<\/span> };\n\n&lt;p&gt;{concert}&lt;/p&gt;", "opts": ["Le paragraphe affiche « Mirage ».", "Il affiche « [object Object] ».", "Il reste vide.", "Erreur : « Objects are not valid as a React child »."], "rep": 3, "expl": "React n’affiche pas un objet entier. On affiche un champ : <code>{concert.artist}<\/code>."}, {"id": "p1", "type": "qcm", "th": "props", "thl": "Props", "titre": "Contenu d’un panneau", "enonce": "Le paramètre de <code>Panel<\/code> s’appelle <code>props<\/code>. Quelle expression affiche le texte en italique fourni par le parent ?", "code": "&lt;Panel title=<span class=\"s\">\"Météo\"<\/span>&gt;\n    &lt;em&gt;Pluie à 18 h&lt;/em&gt;\n&lt;/Panel&gt;", "opts": ["<code>{props.title}<\/code>", "<code>{props.em}<\/code>", "<code>{props.children}<\/code>", "<code>{props.content}<\/code>"], "rep": 2, "expl": "Tout ce qui est écrit entre les balises du composant arrive dans la prop <code>children<\/code>."}, {"id": "p2", "type": "qcm", "th": "props", "thl": "Props", "titre": "Choix d’un genre", "enonce": "<code>props<\/code> respecte le type ci-dessous. Quelle ligne transmet le genre au parent et respecte ce type ?", "code": "<span class=\"k\">type<\/span> FiltreProps = {\n    onChoisir: (genre: string) =&gt; void\n}\n<span class=\"k\">const<\/span> choix = <span class=\"s\">'Jazz'<\/span>;", "opts": ["<code>props.onChoisir()<\/code>", "<code>props.onChoisir(choix)<\/code>", "<code>props.onChoisir({ genre: choix })<\/code>", "<code>props.onChoisir = choix<\/code>"], "rep": 1, "expl": "Le type annonce une fonction qui reçoit <b>un texte<\/b>. On l’appelle avec un texte. C envoie un objet, A rien, D écrase la prop."}, {"id": "p3", "type": "qcm", "th": "props", "thl": "Props", "titre": "Modifier une prop", "enonce": "Dans <code>Carte<\/code>, un clic exécute <code>props.concert.selected = true<\/code>. Que se passe-t-il ?", "code": "", "opts": ["La carte devient verte immédiatement.", "Le parent est prévenu et refait son rendu.", "Rien ne se réaffiche : on a modifié un objet du parent sans passer par son setter.", "TypeScript transforme la prop en state."], "rep": 2, "expl": "Les props sont en lecture seule. Pour changer une donnée du parent, l’enfant appelle une fonction reçue en prop, et le parent utilise son setter."}, {"id": "p4", "type": "qcm", "th": "props", "thl": "Props", "titre": "Destructuration", "enonce": "À quoi équivaut <code>function Badge({ label }: BadgeProps)<\/code> ?", "code": "", "opts": ["<code>function Badge(label: BadgeProps)<\/code>", "<code>function Badge(props: BadgeProps)<\/code> puis <code>props.label<\/code> dans le corps", "<code>function Badge(props.label)<\/code>", "<code>function Badge(): BadgeProps<\/code>"], "rep": 1, "expl": "Les accolades dans les paramètres extraient <code>label<\/code> de l’objet props : c’est un raccourci pour <code>props.label<\/code>."}, {"id": "p5", "type": "qcm", "th": "props", "thl": "Props", "titre": "Nom de prop", "enonce": "Le parent écrit <code>&lt;Carte film={f} /&gt;<\/code>. Le type de l’enfant est <code>{ movie: Film }<\/code>. Que signale TypeScript ?", "code": "", "opts": ["Rien, les deux noms sont acceptés.", "Une erreur : <code>film<\/code> n’existe pas dans le type et <code>movie<\/code> est manquante.", "<code>film<\/code> est renommée <code>movie<\/code> automatiquement.", "Rien à la compilation, une erreur à l’exécution seulement."], "rep": 1, "expl": "Le nom de l’attribut chez le parent doit être exactement celui déclaré dans le type de l’enfant."}, {"id": "m1", "type": "qcm", "th": "modules", "thl": "Modules", "titre": "Organisation des fichiers", "enonce": "Quelle ligne permet d’importer puis d’appeler <code>euros<\/code> dans la page ?", "code": "<span class=\"c\">// Dans src/utils/format.ts<\/span>\n<span class=\"k\">export<\/span> <span class=\"k\">function<\/span> euros(n: number) {\n    <span class=\"k\">return<\/span> <span class=\"s\">`${n} €`<\/span>;\n}\n\n<span class=\"c\">// La page se trouve dans src/pages/Panier.tsx.<\/span>", "opts": ["<code>import euros from '../utils/format'<\/code>", "<code>import { euros } from './utils/format'<\/code>", "<code>import { euros } from '../utils/format'<\/code>", "<code>import type { euros } from '../utils/format'<\/code>"], "rep": 2, "expl": "Export nommé → accolades. Depuis <code>src/pages/<\/code>, on remonte d’un cran (<code>../<\/code>) pour atteindre <code>src/utils/<\/code>. <code>import type<\/code> ne permettrait pas d’appeler la fonction."}, {"id": "m2", "type": "qcm", "th": "modules", "thl": "Modules", "titre": "Export par défaut", "enonce": "Depuis <code>src/App.tsx<\/code>, quelle ligne importe ce composant ?", "code": "<span class=\"c\">// Dans src/components/Header.tsx<\/span>\n<span class=\"k\">export<\/span> <span class=\"k\">default<\/span> <span class=\"k\">function<\/span> Header() {\n    <span class=\"k\">return<\/span> &lt;header&gt;Plein Air&lt;/header&gt;\n}", "opts": ["<code>import { Header } from './components/Header'<\/code>", "<code>import Header from './components/Header'<\/code>", "<code>import Header from '../components/Header'<\/code>", "<code>import type Header from './components/Header'<\/code>"], "rep": 1, "expl": "Export par défaut → pas d’accolades. <code>App.tsx<\/code> est dans <code>src/<\/code>, comme le dossier <code>components<\/code> : <code>./<\/code>."}, {"id": "m3", "type": "qcm", "th": "modules", "thl": "Modules", "titre": "Import de type", "enonce": "Pourquoi écrit-on <code>import type { Concert } from './data'<\/code> ?", "code": "", "opts": ["Pour importer plus vite une fonction.", "Parce que <code>Concert<\/code> n’est qu’un type : la ligne disparaît du JavaScript final.", "Pour pouvoir modifier <code>Concert<\/code>.", "C’est obligatoire pour tous les imports."], "rep": 1, "expl": "<code>import type<\/code> est réservé aux types, qui n’existent plus à l’exécution."}, {"id": "s1", "type": "qcm", "th": "state", "thl": "useState", "titre": "Trois fois plus un", "enonce": "Au départ <code>n<\/code> vaut 0. Combien vaut <code>n<\/code> après un clic qui appelle <code>handleClick<\/code> ?", "code": "<span class=\"k\">const<\/span> [n, setN] = useState(0);\n\n<span class=\"k\">function<\/span> handleClick() {\n    setN(n + 1);\n    setN(n + 1);\n    setN(n + 1);\n}", "opts": ["0", "1", "2", "3"], "rep": 1, "expl": "Pendant ce rendu, <code>n<\/code> vaut 0 du début à la fin : on demande trois fois « 0 + 1 ». Résultat : 1."}, {"id": "s2", "type": "qcm", "th": "state", "thl": "useState", "titre": "Trois fois plus un, version fonction", "enonce": "Au départ <code>n<\/code> vaut 0. Combien vaut <code>n<\/code> après un clic ?", "code": "<span class=\"k\">function<\/span> handleClick() {\n    setN((ancien) =&gt; ancien + 1);\n    setN((ancien) =&gt; ancien + 1);\n    setN((ancien) =&gt; ancien + 1);\n}", "opts": ["1", "3", "0", "6"], "rep": 1, "expl": "Avec une fonction, React passe à chaque appel la valeur la plus récente : 0 → 1 → 2 → 3."}, {"id": "s3", "type": "qcm", "th": "state", "thl": "useState", "titre": "Juste après le setter", "enonce": "<code>nom<\/code> vaut <code>''<\/code> avant le clic. Qu’affiche la console au premier clic ?", "code": "<span class=\"k\">function<\/span> handleClick() {\n    setNom(<span class=\"s\">'Lina'<\/span>);\n    console.log(nom);\n}", "opts": ["<code>Lina<\/code>", "Une chaîne vide", "<code>undefined<\/code>", "Une erreur"], "rep": 1, "expl": "Le setter demande un nouveau rendu ; dans la fonction en cours, <code>nom<\/code> garde la valeur du rendu actuel."}, {"id": "s4", "type": "qcm", "th": "state", "thl": "useState", "titre": "Lecture au démarrage", "enonce": "Quelle est la différence entre <code>useState(loadName())<\/code> et <code>useState(loadName)<\/code> ?", "code": "", "opts": ["Aucune.", "La première exécute <code>loadName<\/code> à chaque rendu, la seconde une seule fois.", "La seconde ne compile pas.", "La première ne lit jamais le stockage."], "rep": 1, "expl": "Avec la fonction sans parenthèses, React l’appelle lui-même au premier rendu seulement. Avec <code>loadName()<\/code>, l’appel est fait à chaque rendu (le résultat est ensuite ignoré)."}, {"id": "s5", "type": "qcm", "th": "state", "thl": "useState", "titre": "Deux compteurs", "enonce": "La page affiche <code>&lt;Compteur /&gt; &lt;Compteur /&gt;<\/code>. On clique deux fois sur le premier. Qu’affichent-ils ?", "code": "", "opts": ["2 et 2", "2 et 0", "1 et 1", "0 et 0"], "rep": 1, "expl": "Chaque composant affiché a son propre state."}, {"id": "i1", "type": "qcm", "th": "immutabilite", "thl": "Immutabilité", "titre": "Classement des notes", "enonce": "Quelle déclaration de <code>triees<\/code> donne le classement 5, 9, 12 tout en gardant <code>notes<\/code> dans l’ordre 12, 5, 9 ?", "code": "<span class=\"k\">const<\/span> notes = [12, 5, 9];\n<span class=\"c\">// Déclaration de triees<\/span>\ntriees.sort((a, b) =&gt; a - b);", "opts": ["<code>const triees = notes<\/code>", "<code>const triees = notes.sort((a, b) =&gt; a - b)<\/code>", "<code>const triees = [...notes]<\/code>", "<code>const triees = notes.reverse()<\/code>"], "rep": 2, "expl": "<code>sort<\/code> et <code>reverse<\/code> modifient le tableau sur lequel on les appelle, et <code>triees = notes<\/code> ne copie rien. Seul <code>[...notes]<\/code> crée un nouveau tableau."}, {"id": "i2", "type": "qcm", "th": "immutabilite", "thl": "Immutabilité", "titre": "Invité ajouté", "enonce": "Que se passe-t-il quand on appelle <code>ajouter('Max')<\/code> ?", "code": "<span class=\"k\">const<\/span> [invites, setInvites] = useState&lt;string[]&gt;([<span class=\"s\">'Lina'<\/span>]);\n\n<span class=\"k\">function<\/span> ajouter(nom: string) {\n    invites.push(nom);\n    setInvites(invites);\n}", "opts": ["Max s’affiche.", "Rien ne se réaffiche : c’est le même tableau, React ne voit aucun changement.", "Erreur TypeScript.", "Max s’affiche deux fois."], "rep": 1, "expl": "React compare l’ancien et le nouveau tableau : c’est le même objet. Il faut <code>setInvites([...invites, nom])<\/code>."}, {"id": "i3", "type": "qcm", "th": "immutabilite", "thl": "Immutabilité", "titre": "Sélection d’un concert", "enonce": "Quelle ligne sélectionne ou désélectionne le concert <code>id<\/code> sans modifier les objets d’origine ?", "code": "", "opts": ["<code>setConcerts(concerts.map((c) =&gt; c.id === id ? { ...c, selected: !c.selected } : c))<\/code>", "<code>concerts.find((c) =&gt; c.id === id)!.selected = true; setConcerts(concerts)<\/code>", "<code>setConcerts(concerts.filter((c) =&gt; c.id === id))<\/code>", "<code>setConcerts({ ...concerts, selected: true })<\/code>"], "rep": 0, "expl": "<code>map<\/code> crée un nouveau tableau ; le concert visé est recopié avec <code>{ ...c }<\/code> et son champ changé, les autres sont repris tels quels. C supprime les autres concerts, D fabrique un objet au lieu d’un tableau."}, {"id": "i4", "type": "qcm", "th": "immutabilite", "thl": "Immutabilité", "titre": "Copie superficielle", "enonce": "Que vaut <code>a[0].nom<\/code> à la fin ?", "code": "<span class=\"k\">const<\/span> a = [{ nom: <span class=\"s\">'Lina'<\/span> }];\n<span class=\"k\">const<\/span> b = [...a];\nb[0].nom = <span class=\"s\">'Max'<\/span>;", "opts": ["<code>'Lina'<\/code>", "<code>'Max'<\/code>", "<code>undefined<\/code>", "Une erreur"], "rep": 1, "expl": "<code>[...a]<\/code> copie le tableau, pas les objets dedans : <code>a[0]<\/code> et <code>b[0]<\/code> sont le même objet. Pour changer un objet du state, on le recopie aussi : <code>{ ...objet, nom: 'Max' }<\/code>."}, {"id": "i5", "type": "qcm", "th": "immutabilite", "thl": "Immutabilité", "titre": "Le rôle de const", "enonce": "Que garantit <code>const liste = [1, 2]<\/code> ?", "code": "", "opts": ["Qu’on ne pourra plus réassigner <code>liste<\/code>, mais <code>liste.push(3)<\/code> reste possible.", "Que le tableau ne pourra plus jamais changer.", "Que React réaffichera la liste à chaque changement.", "Que le tableau est copié à chaque lecture."], "rep": 0, "expl": "<code>const<\/code> interdit <code>liste = …<\/code>, pas la modification du contenu."}, {"id": "t1", "type": "qcm", "th": "tableaux", "thl": "Tableaux", "titre": "Rien trouvé", "enonce": "Que vaut <code>[3, 8, 12].find((n) =&gt; n &gt; 20)<\/code> ?", "code": "", "opts": ["<code>null<\/code>", "<code>undefined<\/code>", "<code>-1<\/code>", "<code>[]<\/code>"], "rep": 1, "expl": "<code>find<\/code> renvoie le premier élément qui passe le test, ou <code>undefined<\/code>. C’est <code>findIndex<\/code> qui renvoie <code>-1<\/code>."}, {"id": "t2", "type": "qcm", "th": "tableaux", "thl": "Tableaux", "titre": "Noms longs", "enonce": "Que vaut <code>grandes<\/code> ?", "code": "<span class=\"k\">const<\/span> villes = [<span class=\"s\">'Lille'<\/span>, <span class=\"s\">'Dijon'<\/span>, <span class=\"s\">'Nice'<\/span>];\n<span class=\"k\">const<\/span> grandes = villes.filter((ville) =&gt; ville.length &gt; 4);", "opts": ["<code>['Lille', 'Dijon']<\/code>", "<code>['Nice']<\/code>", "<code>'Lille'<\/code>", "<code>[true, true, false]<\/code>"], "rep": 0, "expl": "<code>filter<\/code> garde les éléments dont le test est vrai. D serait le résultat d’un <code>map<\/code> avec le même test."}, {"id": "t3", "type": "qcm", "th": "tableaux", "thl": "Tableaux", "titre": "Tri sans comparateur", "enonce": "Que vaut <code>[10, 9, 1].sort()<\/code> ?", "code": "", "opts": ["<code>[1, 9, 10]<\/code>", "<code>[1, 10, 9]<\/code>", "<code>[10, 9, 1]<\/code>", "Une erreur"], "rep": 1, "expl": "Sans comparateur, <code>sort<\/code> compare des textes : « 10 » vient avant « 9 » comme « b » avant « c ». Pour des nombres : <code>sort((a, b) =&gt; a - b)<\/code>."}, {"id": "t4", "type": "qcm", "th": "tableaux", "thl": "Tableaux", "titre": "Toutes les notes", "enonce": "Que vaut <code>notes.every((n) =&gt; n &gt;= 10)<\/code> avec <code>notes = [12, 8, 15]<\/code> ?", "code": "", "opts": ["<code>true<\/code>", "<code>false<\/code>", "<code>[12, 15]<\/code>", "<code>2<\/code>"], "rep": 1, "expl": "<code>every<\/code> vaut <code>true<\/code> seulement si tous les éléments passent. 8 échoue."}, {"id": "t5", "type": "qcm", "th": "tableaux", "thl": "Tableaux", "titre": "Du plus cher au moins cher", "enonce": "Quel comparateur trie des prix (nombres) du plus cher au moins cher ?", "code": "", "opts": ["<code>(a, b) =&gt; a - b<\/code>", "<code>(a, b) =&gt; b - a<\/code>", "<code>(a, b) =&gt; a.localeCompare(b)<\/code>", "Aucun : <code>sort()<\/code> suffit"], "rep": 1, "expl": "<code>a - b<\/code> : croissant ; <code>b - a<\/code> : décroissant. <code>localeCompare<\/code> est pour les textes."}, {"id": "t6", "type": "qcm", "th": "tableaux", "thl": "Tableaux", "titre": "Ordre des artistes", "enonce": "Quelle ligne trie une copie des concerts par ordre alphabétique français du nom d’artiste ?", "code": "", "opts": ["<code>[...concerts].sort((a, b) =&gt; a.artist - b.artist)<\/code>", "<code>[...concerts].sort((a, b) =&gt; a.artist.localeCompare(b.artist))<\/code>", "<code>concerts.sort()<\/code>", "<code>[...concerts].sort((a, b) =&gt; a.id - b.id)<\/code>"], "rep": 1, "expl": "Soustraire deux textes donne <code>NaN<\/code>. <code>localeCompare<\/code> compare selon la langue (accents compris)."}, {"id": "f1", "type": "qcm", "th": "fleches", "thl": "Fonctions fléchées", "titre": "Doubles", "enonce": "Que vaut <code>doubles<\/code> ?", "code": "<span class=\"k\">const<\/span> doubles = [1, 2].map((n) =&gt; { n * 2 });", "opts": ["<code>[2, 4]<\/code>", "<code>[undefined, undefined]<\/code>", "<code>[1, 2]<\/code>", "Une erreur"], "rep": 1, "expl": "Avec des accolades, la fonction est un bloc : sans <code>return<\/code>, elle renvoie <code>undefined<\/code>."}, {"id": "f2", "type": "qcm", "th": "fleches", "thl": "Fonctions fléchées", "titre": "Renvoyer un objet", "enonce": "Quelle fonction renvoie un objet <code>{ nom: … }<\/code> pour chaque nom ?", "code": "", "opts": ["<code>noms.map((nom) =&gt; { nom: nom })<\/code>", "<code>noms.map((nom) =&gt; ({ nom: nom }))<\/code>", "<code>noms.map((nom) =&gt; [nom: nom])<\/code>", "<code>noms.map((nom) =&gt; return { nom })<\/code>"], "rep": 1, "expl": "Sans parenthèses, <code>{<\/code> ouvre un bloc d’instructions. Les parenthèses indiquent qu’on renvoie un objet."}, {"id": "f3", "type": "qcm", "th": "fleches", "thl": "Fonctions fléchées", "titre": "Fonction ou résultat", "enonce": "Avec <code>const f = () =&gt; 42<\/code>, que valent <code>typeof f<\/code> et <code>typeof f()<\/code> ?", "code": "", "opts": ["<code>'function'<\/code> et <code>'number'<\/code>", "<code>'number'<\/code> et <code>'number'<\/code>", "<code>'function'<\/code> et <code>'function'<\/code>", "<code>'number'<\/code> et <code>'function'<\/code>"], "rep": 0, "expl": "<code>f<\/code> désigne la fonction ; <code>f()<\/code> l’exécute et vaut son résultat."}, {"id": "e1", "type": "qcm", "th": "evenements", "thl": "Événements", "titre": "Moment de l’appel", "enonce": "Quand <code>supprimer(3)<\/code> est-elle exécutée ?", "code": "&lt;button <span class=\"k\">type<\/span>=<span class=\"s\">\"button\"<\/span> onClick={supprimer(3)}&gt;Supprimer&lt;/button&gt;", "opts": ["Au clic.", "Pendant l’affichage du bouton, à chaque rendu.", "Jamais.", "Une seule fois, au chargement de la page."], "rep": 1, "expl": "Les parenthèses exécutent la fonction tout de suite, pendant le rendu ; <code>onClick<\/code> reçoit son résultat. Correction : <code>onClick={() =&gt; supprimer(3)}<\/code>."}, {"id": "e2", "type": "qcm", "th": "evenements", "thl": "Événements", "titre": "Avec un argument", "enonce": "Quelle écriture appelle <code>supprimer(3)<\/code> au clic seulement ?", "code": "", "opts": ["<code>onClick={supprimer}<\/code>", "<code>onClick={() =&gt; supprimer(3)}<\/code>", "<code>onClick=\"supprimer(3)\"<\/code>", "<code>onClick={supprimer(3)}<\/code>"], "rep": 1, "expl": "On donne une fonction fléchée qui, elle, appellera <code>supprimer(3)<\/code> au clic. A appellerait <code>supprimer<\/code> avec l’événement au lieu de 3."}, {"id": "e3", "type": "qcm", "th": "evenements", "thl": "Événements", "titre": "Bouton dans un formulaire", "enonce": "Que se passe-t-il au clic sur « Vider » ?", "code": "&lt;form onSubmit={handleSubmit}&gt;\n    &lt;input value={nom} onChange={(event) =&gt; setNom(event.target.value)}/&gt;\n    &lt;button onClick={() =&gt; setNom(<span class=\"s\">''<\/span>)}&gt;Vider&lt;/button&gt;\n    &lt;button <span class=\"k\">type<\/span>=<span class=\"s\">\"submit\"<\/span>&gt;Enregistrer&lt;/button&gt;\n&lt;/form&gt;", "opts": ["Le champ est vidé, rien d’autre.", "Le champ est vidé, puis le formulaire est envoyé.", "Rien.", "Le formulaire est envoyé sans vider le champ."], "rep": 1, "expl": "Un <code>&lt;button&gt;<\/code> sans <code>type<\/code> dans un formulaire est un bouton d’envoi. Il faut <code>type=\"button\"<\/code>."}, {"id": "e4", "type": "qcm", "th": "evenements", "thl": "Événements", "titre": "Sans preventDefault", "enonce": "Que se passe-t-il si <code>handleSubmit<\/code> n’appelle pas <code>event.preventDefault()<\/code> ?", "code": "", "opts": ["Rien de particulier.", "Le navigateur envoie le formulaire et recharge la page : le state non sauvegardé est perdu.", "React bloque l’envoi automatiquement.", "TypeScript refuse de compiler."], "rep": 1, "expl": "Le comportement normal d’un formulaire HTML est de recharger la page. <code>preventDefault()<\/code> l’empêche."}, {"id": "v1", "type": "qcm", "th": "valeurs", "thl": "Valeurs et tests", "titre": "Places restantes", "enonce": "Qu’affiche <code>&lt;Places restantes={0} /&gt;<\/code> ?", "code": "<span class=\"k\">type<\/span> PlacesProps = { restantes: number | <span class=\"k\">null<\/span> }\n\n<span class=\"k\">function<\/span> Places({ restantes }: PlacesProps) {\n    <span class=\"k\">if<\/span> (restantes === <span class=\"k\">null<\/span>) <span class=\"k\">return<\/span> &lt;p&gt;Non communiqué&lt;/p&gt;\n    <span class=\"k\">return<\/span> &lt;p&gt;{restantes === 0 ? <span class=\"s\">'Complet'<\/span> : <span class=\"s\">`${restantes} places`<\/span>}&lt;/p&gt;\n}", "opts": ["Non communiqué", "Complet", "0 places", "Rien"], "rep": 1, "expl": "0 n’est pas <code>null<\/code> : on passe le premier test, puis <code>0 === 0<\/code> est vrai."}, {"id": "v2", "type": "qcm", "th": "valeurs", "thl": "Valeurs et tests", "titre": "Valeurs de secours", "enonce": "Que valent <code>a<\/code> et <code>b<\/code> ?", "code": "<span class=\"k\">const<\/span> a = 0 ?? 10;\n<span class=\"k\">const<\/span> b = 0 || 10;", "opts": ["<code>a = 0<\/code>, <code>b = 10<\/code>", "<code>a = 10<\/code>, <code>b = 10<\/code>", "<code>a = 0<\/code>, <code>b = 0<\/code>", "<code>a = 10<\/code>, <code>b = 0<\/code>"], "rep": 0, "expl": "<code>??<\/code> ne remplace que <code>null<\/code> et <code>undefined<\/code> ; <code>||<\/code> remplace toute valeur fausse, <code>0<\/code> compris."}, {"id": "v3", "type": "qcm", "th": "valeurs", "thl": "Valeurs et tests", "titre": "Vrai ou faux", "enonce": "Laquelle de ces valeurs compte comme vraie dans un <code>if<\/code> ?", "code": "", "opts": ["<code>''<\/code>", "<code>0<\/code>", "<code>'0'<\/code>", "<code>null<\/code>"], "rep": 2, "expl": "<code>'0'<\/code> est un texte non vide : vrai. Faux : <code>false<\/code>, <code>0<\/code>, <code>''<\/code>, <code>null<\/code>, <code>undefined<\/code>, <code>NaN<\/code>."}, {"id": "v4", "type": "qcm", "th": "valeurs", "thl": "Valeurs et tests", "titre": "Concert absent", "enonce": "Aucun concert n’a l’id 999. Que vaut <code>nom<\/code> ?", "code": "<span class=\"k\">const<\/span> concert = concerts.find((c) =&gt; c.id === 999);\n<span class=\"k\">const<\/span> nom = concert?.artist ?? <span class=\"s\">'Inconnu'<\/span>;", "opts": ["<code>undefined<\/code>", "<code>'Inconnu'<\/code>", "<code>null<\/code>", "Une erreur"], "rep": 1, "expl": "<code>concert<\/code> vaut <code>undefined<\/code>, donc <code>concert?.artist<\/code> aussi, et <code>??<\/code> le remplace par <code>'Inconnu'<\/code>."}, {"id": "l1", "type": "qcm", "th": "listes", "thl": "Listes et key", "titre": "Avertissement « key »", "enonce": "La console affiche « Each child in a list should have a unique \"key\" prop ». Quelle correction ?", "code": "{concerts.map((c) =&gt; (\n    &lt;ConcertCard concert={c} /&gt;\n))}", "opts": ["Mettre <code>key<\/code> sur le <code>li<\/code> à l’intérieur de <code>ConcertCard<\/code>.", "Écrire <code>&lt;ConcertCard key={c.id} concert={c} /&gt;<\/code>.", "Écrire <code>key={Math.random()}<\/code>.", "Lire <code>props.key<\/code> dans <code>ConcertCard<\/code>."], "rep": 1, "expl": "La <code>key<\/code> va sur l’élément renvoyé par le <code>map<\/code>, ici le composant. Elle doit être stable : un nombre aléatoire change à chaque rendu."}, {"id": "l2", "type": "qcm", "th": "listes", "thl": "Listes et key", "titre": "Index comme clé", "enonce": "Pourquoi éviter <code>key={index}<\/code> sur une liste qu’on peut trier ou dont on supprime des éléments ?", "code": "", "opts": ["C’est plus long à écrire.", "Les positions changent : React associe un ancien état au mauvais élément.", "TypeScript l’interdit.", "L’index commence à 1."], "rep": 1, "expl": "La clé doit suivre l’élément, pas sa position. Un identifiant (<code>id<\/code>) reste le même quand la liste bouge."}, {"id": "fo1", "type": "qcm", "th": "formulaires", "thl": "Formulaires", "titre": "Champ figé", "enonce": "Que se passe-t-il quand on tape dans ce champ ?", "code": "&lt;input value={nom} /&gt;", "opts": ["On peut taper normalement.", "Le champ reste figé sur la valeur de <code>nom<\/code> (React avertit dans la console).", "Le champ se vide.", "Erreur de compilation."], "rep": 1, "expl": "Un champ contrôlé affiche le state. Sans <code>onChange<\/code>, le state ne change jamais, donc le champ non plus."}, {"id": "fo2", "type": "qcm", "th": "formulaires", "thl": "Formulaires", "titre": "Longueur nettoyée", "enonce": "Que vaut <code>'  L  '.trim().length<\/code> ?", "code": "", "opts": ["1", "5", "2", "3"], "rep": 0, "expl": "<code>trim()<\/code> retire les espaces aux deux extrémités : il reste « L »."}, {"id": "fo3", "type": "qcm", "th": "formulaires", "thl": "Formulaires", "titre": "Case cochée", "enonce": "Dans le <code>onChange<\/code> d’une case à cocher contrôlée, que lit-on ?", "code": "", "opts": ["<code>event.target.value<\/code>", "<code>event.target.checked<\/code>", "<code>event.target.selected<\/code>", "<code>event.checked<\/code>"], "rep": 1, "expl": "<code>value<\/code> est le texte du champ ; <code>checked<\/code> dit si la case est cochée."}, {"id": "fo4", "type": "qcm", "th": "formulaires", "thl": "Formulaires", "titre": "Brouillon et pass", "enonce": "Dans Plein Air, pourquoi le brouillon du champ et le nom du pass sont-ils deux states différents ?", "code": "", "opts": ["Pour aller plus vite.", "Le champ change à chaque frappe, le pass seulement après une validation réussie.", "React impose deux states par formulaire.", "Pour pouvoir utiliser localStorage."], "rep": 1, "expl": "Une saisie refusée (« L ») ne doit pas remplacer le nom accepté. Ce sont deux informations distinctes."}, {"id": "o1", "type": "qcm", "th": "ou-state", "thl": "Où mettre le state", "titre": "Nom du pass", "enonce": "Le bandeau, écrit dans <code>App<\/code>, affiche le nom ; le formulaire, dans la page, le modifie. Où placer le state du nom ?", "code": "", "opts": ["Dans le formulaire.", "Dans la page.", "Dans <code>App<\/code>.", "Dans un composant <code>Header<\/code> séparé."], "rep": 2, "expl": "Premier composant qui contient celui qui affiche (App) et celui qui modifie (le formulaire, dans la page) : <code>App<\/code>."}, {"id": "o2", "type": "qcm", "th": "ou-state", "thl": "Où mettre le state", "titre": "Texte de recherche", "enonce": "Le champ de recherche et la liste filtrée sont dans la même page ; la recherche peut se vider quand on change de page. Où placer le state ?", "code": "", "opts": ["Dans <code>App<\/code>.", "Dans la page.", "Dans chaque carte.", "Dans <code>main.tsx<\/code>."], "rep": 1, "expl": "Affiché et modifié dans la page, pas besoin qu’il survive à la navigation : le plus bas possible, la page."}, {"id": "o3", "type": "qcm", "th": "ou-state", "thl": "Où mettre le state", "titre": "Deux frères", "enonce": "<code>Filtre<\/code> et <code>Liste<\/code> sont deux enfants du même parent et partagent le genre choisi. Où placer le state ?", "code": "", "opts": ["Dans <code>Filtre<\/code> ; <code>Liste<\/code> le lit dans les props de <code>Filtre<\/code>.", "Dans le parent ; la valeur va à <code>Liste<\/code>, une fonction à <code>Filtre<\/code>.", "Dans les deux, synchronisés par <code>useEffect<\/code>.", "Dans <code>Liste<\/code>."], "rep": 1, "expl": "Un composant ne lit pas les props de son frère. On remonte le state dans le parent commun."}, {"id": "o4", "type": "qcm", "th": "ou-state", "thl": "Où mettre le state", "titre": "Retour de fiche", "enonce": "La sélection doit être conservée après un aller-retour sur une fiche (<code>Link<\/code>). Où placer le state ?", "code": "", "opts": ["Dans la page liste.", "Dans <code>App<\/code>, au-dessus de <code>&lt;Routes&gt;<\/code>.", "Dans la fiche.", "Dans la carte."], "rep": 1, "expl": "Quand l’adresse change, <code>Routes<\/code> retire la page affichée et son state disparaît. <code>App<\/code> reste affiché."}, {"id": "o5", "type": "qcm", "th": "ou-state", "thl": "Où mettre le state", "titre": "Compteur de sélection", "enonce": "Comment obtenir le compteur « 2 / 4 » ?", "code": "", "opts": ["Un state <code>compteur<\/code> mis à jour à chaque clic.", "Une <code>const<\/code> calculée à chaque rendu avec <code>filter(…).length<\/code>.", "Un <code>useEffect<\/code> qui recalcule et appelle <code>setCompteur<\/code>.", "Le lire dans <code>localStorage<\/code>."], "rep": 1, "expl": "Une valeur calculable n’est pas un state : sinon deux vérités qui peuvent se contredire."}, {"id": "ef1", "type": "qcm", "th": "effets", "thl": "useEffect", "titre": "Sans tableau", "enonce": "Quand ce code est-il exécuté ?", "code": "useEffect(() =&gt; {\n    saveName(nom);\n});", "opts": ["Jamais.", "Après chaque rendu.", "Une seule fois.", "Seulement quand <code>nom<\/code> change."], "rep": 1, "expl": "Sans tableau de dépendances, l’effet suit chaque rendu. Pour ne sauvegarder que quand le nom change : <code>}, [nom]);<\/code>."}, {"id": "ef2", "type": "qcm", "th": "effets", "thl": "useEffect", "titre": "Tableau vide", "enonce": "Avec <code>useEffect(f, [])<\/code>, quand <code>f<\/code> s’exécute-t-elle (hors StrictMode) ?", "code": "", "opts": ["Avant le premier affichage.", "Une seule fois, après le premier affichage.", "Après chaque rendu.", "Jamais."], "rep": 1, "expl": "<code>[]<\/code> : aucune dépendance qui puisse changer, donc une seule exécution."}, {"id": "ef3", "type": "qcm", "th": "effets", "thl": "useEffect", "titre": "Fermeture d’un panneau", "enonce": "<code>charger<\/code> appelle la fonction reçue quand le résultat arrive. Le panneau disparaît et React exécute le nettoyage avant la réponse. Que se passe-t-il à son arrivée ?", "code": "useEffect(() =&gt; {\n    <span class=\"k\">let<\/span> ignorer = <span class=\"k\">false<\/span>;\n    charger((valeur) =&gt; {\n        <span class=\"k\">if<\/span> (!ignorer) setMeteo(valeur);\n    });\n    <span class=\"k\">return<\/span> () =&gt; { ignorer = <span class=\"k\">true<\/span>; };\n}, []);", "opts": ["Le nettoyage a annulé la demande au serveur.", "Le tableau vide relance la demande.", "La fonction appelle <code>setMeteo<\/code> avec le résultat.", "La fonction reçoit la valeur et ignore la mise à jour."], "rep": 3, "expl": "Le nettoyage n’annule rien : il met <code>ignorer<\/code> à <code>true<\/code>. La réponse arrive, la fonction s’exécute, mais le test empêche <code>setMeteo<\/code>."}, {"id": "ef4", "type": "qcm", "th": "effets", "thl": "useEffect", "titre": "Quand le nettoyage", "enonce": "Quand React exécute-t-il la fonction renvoyée par un effet ?", "code": "", "opts": ["Avant chaque nouvelle exécution de l’effet et quand le composant disparaît.", "Uniquement au premier rendu.", "Jamais en production.", "Après chaque clic."], "rep": 0, "expl": "Le nettoyage défait ce que l’effet précédent a mis en place."}, {"id": "ef5", "type": "qcm", "th": "effets", "thl": "useEffect", "titre": "Effet asynchrone", "enonce": "Pourquoi n’écrit-on pas <code>useEffect(async () =&gt; { … }, [])<\/code> ?", "code": "", "opts": ["C’est plus lent.", "Une fonction <code>async<\/code> renvoie une promesse, alors que l’effet doit renvoyer rien ou un nettoyage.", "<code>fetch<\/code> est interdit dans un effet.", "TypeScript n’accepte pas <code>async<\/code>."], "rep": 1, "expl": "On écrit <code>async function charger() { … }<\/code> à l’intérieur de l’effet, puis <code>charger();<\/code>."}, {"id": "ef6", "type": "qcm", "th": "effets", "thl": "useEffect", "titre": "Total d’un panier", "enonce": "Comment afficher le total d’un panier à partir du state <code>articles<\/code> ?", "code": "", "opts": ["<code>useEffect(() =&gt; setTotal(calcul(articles)), [articles])<\/code>", "Une <code>const total<\/code> calculée dans le corps du composant.", "Un <code>useState<\/code> initialisé avec le total.", "Un <code>setInterval<\/code> qui recalcule chaque seconde."], "rep": 1, "expl": "Pas d’effet pour une valeur dérivée : un calcul pendant le rendu est toujours à jour, sans rendu supplémentaire."}, {"id": "a1", "type": "qcm", "th": "async", "thl": "Asynchrone", "titre": "Fichier de recettes", "enonce": "La fonction reçoit une réponse HTTP 500. Quelle explication décrit ce qui se passe ?", "code": "<span class=\"k\">try<\/span> {\n    <span class=\"k\">const<\/span> response = <span class=\"k\">await<\/span> fetch(<span class=\"s\">'/recettes.json'<\/span>);\n    <span class=\"k\">if<\/span> (!response.ok) <span class=\"k\">throw<\/span> <span class=\"k\">new<\/span> Error(<span class=\"s\">'Lecture impossible'<\/span>);\n    <span class=\"k\">await<\/span> response.json();\n    setStatus(<span class=\"s\">'Prêt'<\/span>);\n} <span class=\"k\">catch<\/span> {\n    setStatus(<span class=\"s\">'Erreur'<\/span>);\n}", "opts": ["<code>fetch<\/code> rejette la promesse dès qu’il reçoit le statut 500.", "Le test de <code>response.ok<\/code> déclenche le passage dans <code>catch<\/code>.", "Le navigateur lit le JSON puis affiche « Prêt ».", "Le message reste inchangé car <code>throw<\/code> interrompt aussi <code>catch<\/code>."], "rep": 1, "expl": "<code>fetch<\/code> ne rejette que si le réseau échoue. Une réponse 500 arrive normalement avec <code>ok<\/code> à <code>false<\/code> : c’est le <code>throw<\/code> qui envoie dans <code>catch<\/code>."}, {"id": "a2", "type": "qcm", "th": "async", "thl": "Asynchrone", "titre": "Ordre d’affichage", "enonce": "Dans quel ordre la console affiche-t-elle les lettres ?", "code": "console.log(<span class=\"s\">'A'<\/span>);\nsetTimeout(() =&gt; console.log(<span class=\"s\">'B'<\/span>), 0);\nconsole.log(<span class=\"s\">'C'<\/span>);", "opts": ["A, B, C", "A, C, B", "B, A, C", "C, A, B"], "rep": 1, "expl": "Le rappel du minuteur est exécuté après le code en cours, même avec 0 ms."}, {"id": "a3", "type": "qcm", "th": "async", "thl": "Asynchrone", "titre": "Oubli de await", "enonce": "Que contient <code>data<\/code> ?", "code": "<span class=\"k\">const<\/span> response = <span class=\"k\">await<\/span> fetch(<span class=\"s\">'/data/concerts.json'<\/span>);\n<span class=\"k\">const<\/span> data = response.json();", "opts": ["Le tableau de concerts.", "Une promesse.", "<code>undefined<\/code>", "Le texte brut du fichier."], "rep": 1, "expl": "<code>response.json()<\/code> renvoie une promesse : il faut <code>await response.json()<\/code>."}, {"id": "a4", "type": "qcm", "th": "async", "thl": "Asynchrone", "titre": "Rejet de fetch", "enonce": "Dans quel cas la promesse de <code>fetch<\/code> est-elle rejetée ?", "code": "", "opts": ["Réponse 404.", "Réponse 500.", "Serveur injoignable, pas de réseau.", "Fichier qui ne contient pas du JSON."], "rep": 2, "expl": "404 et 500 sont des réponses : <code>fetch<\/code> réussit. Le JSON invalide fait échouer <code>response.json()<\/code>, pas <code>fetch<\/code>."}, {"id": "a5", "type": "qcm", "th": "async", "thl": "Asynchrone", "titre": "Ordre avec await", "enonce": "Dans quel ordre s’affichent les lettres ?", "code": "<span class=\"k\">async<\/span> <span class=\"k\">function<\/span> charger() {\n    console.log(<span class=\"s\">'B'<\/span>);\n    <span class=\"k\">await<\/span> fetch(<span class=\"s\">'/data.json'<\/span>);\n    console.log(<span class=\"s\">'D'<\/span>);\n}\nconsole.log(<span class=\"s\">'A'<\/span>);\ncharger();\nconsole.log(<span class=\"s\">'C'<\/span>);", "opts": ["A, B, C, D", "A, B, D, C", "A, C, B, D", "B, A, C, D"], "rep": 0, "expl": "La fonction s’exécute jusqu’au premier <code>await<\/code>, puis rend la main : C s’affiche, et D seulement à l’arrivée de la réponse."}, {"id": "ro1", "type": "qcm", "th": "router", "thl": "React Router", "titre": "Pages d’une association", "enonce": "<code>Infos<\/code> affiche un menu puis <code>&lt;Outlet /&gt;<\/code>. À l’adresse <code>/infos<\/code>, quel contenu est affiché ?", "code": "&lt;Route path=<span class=\"s\">\"/infos\"<\/span> element={&lt;Infos /&gt;}&gt;\n    &lt;Route index element={&lt;Horaires /&gt;} /&gt;\n    &lt;Route path=<span class=\"s\">\"contact\"<\/span> element={&lt;Contact /&gt;} /&gt;\n&lt;/Route&gt;", "opts": ["Le menu et <code>Contact<\/code>.", "Le menu et <code>Horaires<\/code>.", "<code>Horaires<\/code> seul.", "Le menu, <code>Horaires<\/code> et <code>Contact<\/code>."], "rep": 1, "expl": "Le parent s’affiche, et l’enfant <code>index<\/code> prend la place de l’<code>Outlet<\/code> à l’adresse exacte du parent."}, {"id": "ro2", "type": "qcm", "th": "router", "thl": "React Router", "titre": "Outlet oublié", "enonce": "Même routes, mais <code>Infos<\/code> n’a pas d’<code>&lt;Outlet /&gt;<\/code>. Qu’affiche <code>/infos/contact<\/code> ?", "code": "", "opts": ["Le menu seul.", "<code>Contact<\/code> seul.", "Le menu et <code>Contact<\/code>.", "La page introuvable."], "rep": 0, "expl": "La route correspond bien, mais rien n’indique où placer l’enfant : il n’apparaît pas."}, {"id": "ro3", "type": "qcm", "th": "router", "thl": "React Router", "titre": "Paramètre d’adresse", "enonce": "À l’adresse <code>/concerts/37<\/code>, pourquoi ce <code>find<\/code> ne trouve-t-il rien (les <code>id<\/code> sont des nombres) ?", "code": "<span class=\"k\">const<\/span> { id } = useParams();\n<span class=\"k\">const<\/span> concert = concerts.find((c) =&gt; c.id === id);", "opts": ["<code>useParams<\/code> renvoie un objet vide.", "<code>id<\/code> est le texte <code>'37'<\/code> : <code>37 === '37'<\/code> est faux.", "Il faut écrire <code>useParams(id)<\/code>.", "<code>find<\/code> ne marche pas sur un tableau d’objets."], "rep": 1, "expl": "Les paramètres d’adresse sont toujours du texte : <code>c.id === Number(id)<\/code>. TypeScript le signale d’ailleurs."}, {"id": "ro4", "type": "qcm", "th": "router", "thl": "React Router", "titre": "Lien HTML", "enonce": "Le programme utilise <code>&lt;a href=\"/concerts/37\"&gt;Détails&lt;/a&gt;<\/code>. Que se passe-t-il pour la sélection gardée dans <code>App<\/code> ?", "code": "", "opts": ["Elle est conservée.", "Elle est perdue : <code>&lt;a href&gt;<\/code> recharge toute l’application.", "Elle est copiée dans l’adresse.", "Elle est sauvegardée dans <code>localStorage<\/code>."], "rep": 1, "expl": "<code>Link<\/code> change l’adresse sans recharger ; <code>&lt;a href&gt;<\/code> recharge la page et le state repart de zéro."}, {"id": "ro5", "type": "qcm", "th": "router", "thl": "React Router", "titre": "Numéro absent", "enonce": "Routes : <code>/<\/code>, <code>/concerts/:id<\/code>, <code>*<\/code>. Quelle route traite <code>/concerts/999<\/code> ?", "code": "", "opts": ["<code>*<\/code>, car le concert 999 n’existe pas.", "<code>/concerts/:id<\/code> ; la page affiche « introuvable » car <code>find<\/code> renvoie <code>undefined<\/code>.", "<code>/<\/code>", "Aucune : page blanche."], "rep": 1, "expl": "Le routeur ne connaît pas les données : l’adresse a la bonne forme, donc c’est la fiche qui gère l’absence."}, {"id": "ro6", "type": "qcm", "th": "router", "thl": "React Router", "titre": "Lien actif", "enonce": "Le menu du club contient <code>&lt;NavLink to=\"/club\"&gt;Actus&lt;/NavLink&gt;<\/code>, sans <code>end<\/code>. À l’adresse <code>/club/horaires<\/code>, ce lien a-t-il la classe <code>active<\/code> ?", "code": "", "opts": ["Oui : <code>/club/horaires<\/code> commence par <code>/club<\/code>.", "Non, jamais.", "Seulement après un clic.", "Seulement si la page est rechargée."], "rep": 0, "expl": "Sans <code>end<\/code>, un <code>NavLink<\/code> est actif sur son adresse et sur toutes celles qui la prolongent. <code>end<\/code> le limite à l’adresse exacte : <code>&lt;NavLink to=\"/club\" end&gt;<\/code>."}, {"id": "ts1", "type": "qcm", "th": "typescript", "thl": "TypeScript", "titre": "Après le test", "enonce": "Quel est le type de <code>count<\/code> à la ligne du <code>return<\/code> final ?", "code": "<span class=\"k\">function<\/span> Stock({ count }: { count: number | <span class=\"k\">null<\/span> }) {\n    <span class=\"k\">if<\/span> (count === <span class=\"k\">null<\/span>) <span class=\"k\">return<\/span> &lt;p&gt;Inconnu&lt;/p&gt;\n    <span class=\"k\">return<\/span> &lt;p&gt;{count + 1}&lt;/p&gt;\n}", "opts": ["<code>number | null<\/code>", "<code>number<\/code>", "<code>null<\/code>", "<code>any<\/code>"], "rep": 1, "expl": "Le cas <code>null<\/code> est sorti par le premier <code>return<\/code> : TypeScript sait qu’il ne reste qu’un <code>number<\/code>."}, {"id": "ts2", "type": "qcm", "th": "typescript", "thl": "TypeScript", "titre": "as", "enonce": "Que fait <code>event.target.value as Filtre<\/code> ?", "code": "", "opts": ["Convertit la valeur en <code>Filtre<\/code>.", "Dit à TypeScript de la traiter comme un <code>Filtre<\/code>, sans vérifier ni convertir.", "Lance une erreur si la valeur n’est pas valide.", "Crée un nouveau type."], "rep": 1, "expl": "<code>as<\/code> n’existe plus à l’exécution. On l’utilise quand on sait que les <code>&lt;option&gt;<\/code> ne proposent que des valeurs de l’union."}, {"id": "ts3", "type": "qcm", "th": "typescript", "thl": "TypeScript", "titre": "Prop facultative", "enonce": "Avec <code>type BadgeProps = { titre?: string }<\/code>, que peut faire le parent ?", "code": "", "opts": ["Il doit toujours donner <code>titre<\/code>.", "Il peut omettre <code>titre<\/code> : l’enfant reçoit alors <code>undefined<\/code>.", "Il doit donner <code>titre={null}<\/code>.", "Il ne peut pas donner <code>titre<\/code>."], "rep": 1, "expl": "<code>?<\/code> rend la prop facultative : son type devient <code>string | undefined<\/code>."}, {"id": "ts4", "type": "qcm", "th": "typescript", "thl": "TypeScript", "titre": "Type d’une fonction", "enonce": "Quel type décrit une prop <code>onSupprimer<\/code> qui reçoit un identifiant numérique et ne renvoie rien ?", "code": "", "opts": ["<code>onSupprimer: number<\/code>", "<code>onSupprimer: (id: number) =&gt; void<\/code>", "<code>onSupprimer: () =&gt; number<\/code>", "<code>onSupprimer: void<\/code>"], "rep": 1, "expl": "Entre parenthèses les paramètres, après la flèche ce que la fonction renvoie."}, {"id": "ts5", "type": "qcm", "th": "typescript", "thl": "TypeScript", "titre": "State vide", "enonce": "Pourquoi <code>setListe([concert])<\/code> est-il refusé après <code>const [liste, setListe] = useState([])<\/code> ?", "code": "", "opts": ["<code>useState<\/code> n’accepte pas les tableaux.", "Sans type, TypeScript déduit un tableau de <code>never<\/code> : il faut <code>useState&lt;Concert[]&gt;([])<\/code>.", "Il faut <code>setListe(concert)<\/code>.", "Il faut d’abord vider la liste."], "rep": 1, "expl": "Avec un tableau vide, TypeScript ne peut pas deviner le contenu : on le précise entre chevrons."}, {"id": "ou1", "type": "qcm", "th": "outils", "thl": "Outillage", "titre": "Le dossier node_modules", "enonce": "Que faut-il faire de <code>node_modules<\/code> au moment de rendre le projet ?", "code": "", "opts": ["Le rendre, sinon le projet ne marche pas.", "L’exclure : il se recrée avec <code>npm install<\/code>.", "Le renommer en <code>dist<\/code>.", "Le compresser à part."], "rep": 1, "expl": "<code>node_modules<\/code> contient les dépendances téléchargées, décrites dans <code>package.json<\/code> et <code>package-lock.json<\/code>."}, {"id": "ou2", "type": "qcm", "th": "outils", "thl": "Outillage", "titre": "Image publique", "enonce": "Une image est dans <code>public/images/logo.png<\/code>. Quel <code>src<\/code> utiliser ?", "code": "", "opts": ["<code>/public/images/logo.png<\/code>", "<code>/images/logo.png<\/code>", "<code>./public/logo.png<\/code>", "<code>images/logo<\/code>"], "rep": 1, "expl": "Le contenu de <code>public/<\/code> est servi à la racine du site, sans le mot <code>public<\/code>."}, {"id": "lc1", "type": "lecture", "th": "tableaux", "thl": "Tableaux", "titre": "Cinémathèque", "enonce": "Indiquez les titres du tableau <code>titres<\/code>, dans leur ordre, puis la valeur de <code>premier<\/code>. Expliquez en une phrase comment <code>find<\/code> détermine ce résultat.", "code": "<span class=\"k\">const<\/span> films = [\n    { titre: <span class=\"s\">'Orage'<\/span>, duree: 95 },\n    { titre: <span class=\"s\">'Écume'<\/span>, duree: 130 },\n    { titre: <span class=\"s\">'Sable'<\/span>, duree: 88 },\n];\n<span class=\"k\">const<\/span> courts = films.filter((film) =&gt; film.duree &lt; 100);\n<span class=\"k\">const<\/span> titres = courts.map((film) =&gt; film.titre);\n<span class=\"k\">const<\/span> premier = titres.find((titre) =&gt; titre.startsWith(<span class=\"s\">'S'<\/span>));", "rendre": "Les titres, la valeur trouvée et une justification.", "attendu": ["<code>titres<\/code> = Orage, Sable", "<code>premier<\/code> = Sable", "find renvoie le premier élément dont le test est vrai, puis s’arrête"], "corrige": "<p><code>courts<\/code> garde les films de moins de 100 minutes : Orage (95) et Sable (88). <code>titres<\/code> = <b>['Orage', 'Sable']<\/b>.<\/p><p><code>find<\/code> parcourt <code>titres<\/code> dans l’ordre et renvoie <b>le premier<\/b> élément pour lequel le test est vrai : Orage ne commence pas par S, Sable oui → <code>premier<\/code> = <b>'Sable'<\/b>.<\/p>"}, {"id": "lc2", "type": "lecture", "th": "state", "thl": "useState", "titre": "Billetterie", "enonce": "Quel montant s’affiche au départ, après un clic sur « Adulte + », puis après deux clics sur « Enfant + » ? Donnez les trois montants et le calcul du dernier. Chaque clic est terminé avant le suivant.", "code": "<span class=\"k\">const<\/span> [adultes, setAdultes] = useState(2);\n<span class=\"k\">const<\/span> [enfants, setEnfants] = useState(0);\n<span class=\"k\">const<\/span> total = adultes * 12 + enfants * 5;\n<span class=\"k\">return<\/span> &lt;&gt;\n    &lt;button onClick={() =&gt; setAdultes(adultes + 1)}&gt;Adulte +&lt;/button&gt;\n    &lt;button onClick={() =&gt; setEnfants(enfants + 1)}&gt;Enfant +&lt;/button&gt;\n    &lt;p&gt;{total} €&lt;/p&gt;\n&lt;/&gt;", "rendre": "Trois montants et le calcul du dernier.", "attendu": ["24 €", "36 €", "46 € = 3 × 12 + 2 × 5"], "corrige": "<p>On affiche <code>total<\/code>, pas <code>adultes<\/code>. Départ : 2 × 12 + 0 × 5 = <b>24 €<\/b>.<\/p><p>Après « Adulte + » : adultes = 3 → 3 × 12 = <b>36 €<\/b>.<\/p><p>Après deux « Enfant + » : enfants = 2 → 3 × 12 + 2 × 5 = 36 + 10 = <b>46 €<\/b>.<\/p><p><code>total<\/code> est une valeur dérivée : recalculée à chaque rendu.<\/p>"}, {"id": "lc3", "type": "lecture", "th": "state", "thl": "useState", "titre": "Score", "enonce": "<code>score<\/code> vaut 10 au départ. Quelle valeur s’affiche après un clic sur « Bonus », puis après un clic sur « Double » ? Justifiez chaque résultat.", "code": "<span class=\"k\">const<\/span> [score, setScore] = useState(10);\n\n<span class=\"k\">function<\/span> handleBonus() {\n    setScore(score + 5);\n    setScore(score + 5);\n}\n\n<span class=\"k\">function<\/span> handleDouble() {\n    setScore((ancien) =&gt; ancien * 2);\n    setScore((ancien) =&gt; ancien + 1);\n}", "rendre": "Deux valeurs et leur justification.", "attendu": ["Bonus : 15", "Double : 31"], "corrige": "<p>Bonus : pendant ce clic, <code>score<\/code> vaut 10 du début à la fin. Les deux appels demandent 10 + 5 → <b>15<\/b> (et non 20).<\/p><p>Double : avec une fonction, chaque appel reçoit la valeur la plus récente : 15 × 2 = 30, puis 30 + 1 → <b>31<\/b>.<\/p>"}, {"id": "lc4", "type": "lecture", "th": "immutabilite", "thl": "Immutabilité", "titre": "Tarifs", "enonce": "Donnez le contenu de <code>prix<\/code> et de <code>autre<\/code> à la fin. Expliquez pourquoi <code>prix<\/code> a changé.", "code": "<span class=\"k\">const<\/span> prix = [30, 5, 12];\n<span class=\"k\">const<\/span> copie = prix;\ncopie.sort((a, b) =&gt; a - b);\n<span class=\"k\">const<\/span> autre = [...prix].reverse();", "rendre": "Les deux tableaux et une explication.", "attendu": ["prix = [5, 12, 30]", "autre = [30, 12, 5]", "<code>copie<\/code> et <code>prix<\/code> sont le même tableau"], "corrige": "<p><code>const copie = prix<\/code> ne copie rien : deux noms pour <b>le même<\/b> tableau. <code>sort<\/code> le trie sur place → <code>prix<\/code> = <b>[5, 12, 30]<\/b>.<\/p><p><code>[...prix]<\/code> crée une vraie copie, que <code>reverse<\/code> inverse → <code>autre<\/code> = <b>[30, 12, 5]<\/b>, sans toucher <code>prix<\/code>.<\/p>"}, {"id": "lc5", "type": "lecture", "th": "router", "thl": "React Router", "titre": "Boutique", "enonce": "<code>Boutique<\/code> affiche un titre puis <code>&lt;Outlet /&gt;<\/code>. Indiquez ce qui s’affiche aux adresses <code>/boutique<\/code>, <code>/boutique/panier<\/code> et <code>/panier<\/code>.", "code": "&lt;Routes&gt;\n    &lt;Route path=<span class=\"s\">\"/\"<\/span> element={&lt;Accueil /&gt;} /&gt;\n    &lt;Route path=<span class=\"s\">\"/boutique\"<\/span> element={&lt;Boutique /&gt;}&gt;\n        &lt;Route index element={&lt;Rayons /&gt;} /&gt;\n        &lt;Route path=<span class=\"s\">\"panier\"<\/span> element={&lt;Panier /&gt;} /&gt;\n    &lt;/Route&gt;\n    &lt;Route path=<span class=\"s\">\"*\"<\/span> element={&lt;Introuvable /&gt;} /&gt;\n&lt;/Routes&gt;", "rendre": "Le contenu des trois adresses.", "attendu": ["/boutique : titre + Rayons", "/boutique/panier : titre + Panier", "/panier : Introuvable"], "corrige": "<p><code>/boutique<\/code> : le parent s’affiche et l’enfant <b>index<\/b> prend la place de l’<code>Outlet<\/code> → titre + <b>Rayons<\/b>.<\/p><p><code>/boutique/panier<\/code> : titre + <b>Panier<\/b> (la sous-route <code>panier<\/code> s’ajoute au chemin du parent).<\/p><p><code>/panier<\/code> : aucune route n’a ce chemin (le panier n’existe que sous <code>/boutique<\/code>) → <b>Introuvable<\/b>.<\/p>"}, {"id": "lc6", "type": "lecture", "th": "effets", "thl": "useEffect", "titre": "Journal", "enonce": "Sans StrictMode, donnez les lignes affichées dans la console au chargement, puis après un clic sur le bouton. Expliquez l’ordre.", "code": "<span class=\"k\">const<\/span> [n, setN] = useState(0);\n\nuseEffect(() =&gt; {\n    console.log(<span class=\"s\">'effet'<\/span>, n);\n}, [n]);\n\nconsole.log(<span class=\"s\">'rendu'<\/span>, n);\n\n<span class=\"k\">return<\/span> &lt;button onClick={() =&gt; setN(n + 1)}&gt;+&lt;/button&gt;", "rendre": "Les lignes dans l’ordre et l’explication.", "attendu": ["rendu 0, effet 0", "rendu 1, effet 1", "l’effet passe après le rendu et se relance car n change"], "corrige": "<p>Chargement : <b>rendu 0<\/b>, puis <b>effet 0<\/b> (un effet s’exécute après l’affichage).<\/p><p>Clic : <code>setN(1)<\/code> provoque un rendu → <b>rendu 1<\/b> ; <code>n<\/code> a changé et figure dans <code>[n]<\/code>, donc l’effet se relance → <b>effet 1<\/b>.<\/p>"}, {"id": "lc7", "type": "lecture", "th": "async", "thl": "Asynchrone", "titre": "Chargement", "enonce": "Donnez l’ordre des messages dans la console si la réponse arrive avec le statut 200. Expliquez.", "code": "<span class=\"k\">async<\/span> <span class=\"k\">function<\/span> charger() {\n    console.log(<span class=\"s\">'avant fetch'<\/span>);\n    <span class=\"k\">const<\/span> response = <span class=\"k\">await<\/span> fetch(<span class=\"s\">'/data.json'<\/span>);\n    console.log(<span class=\"s\">'statut'<\/span>, response.status);\n}\n\nconsole.log(<span class=\"s\">'début'<\/span>);\ncharger();\nconsole.log(<span class=\"s\">'fin'<\/span>);", "rendre": "L’ordre des messages et l’explication.", "attendu": ["début", "avant fetch", "fin", "statut 200"], "corrige": "<p><b>début<\/b> → on appelle <code>charger<\/code> : <b>avant fetch<\/b> → au premier <code>await<\/code>, la fonction rend la main → <b>fin<\/b> → à l’arrivée de la réponse, la fonction reprend : <b>statut 200<\/b>.<\/p>"}, {"id": "lc8", "type": "lecture", "th": "valeurs", "thl": "Valeurs et tests", "titre": "Stock", "enonce": "Donnez la valeur de <code>a<\/code>, celle de <code>b<\/code> et ce qu’affiche le paragraphe. Expliquez la différence entre <code>||<\/code> et <code>??<\/code>.", "code": "<span class=\"k\">const<\/span> stock = 0;\n<span class=\"k\">const<\/span> a = stock || <span class=\"s\">'Inconnu'<\/span>;\n<span class=\"k\">const<\/span> b = stock ?? <span class=\"s\">'Inconnu'<\/span>;\n\n&lt;p&gt;{stock &amp;&amp; <span class=\"s\">'En stock'<\/span>}&lt;/p&gt;", "rendre": "Deux valeurs, l’affichage et l’explication.", "attendu": ["a = 'Inconnu'", "b = 0", "le paragraphe affiche 0"], "corrige": "<p><code>||<\/code> remplace toute valeur fausse, et 0 est faux → <code>a<\/code> = <b>'Inconnu'<\/b>.<\/p><p><code>??<\/code> ne remplace que <code>null<\/code> et <code>undefined<\/code> → <code>b<\/code> = <b>0<\/b>.<\/p><p><code>0 &amp;&amp; …<\/code> vaut 0, et React affiche les nombres → le paragraphe affiche <b>0<\/b>.<\/p>"}, {"id": "dg1", "type": "diag", "th": "evenements", "thl": "Événements", "titre": "Suppression d’un article", "enonce": "La fonction <code>supprimer<\/code> reçoit un numéro et met à jour le state. À l’ouverture de la page, la console affiche « Too many re-renders ». Repérez l’erreur, indiquez quand <code>supprimer<\/code> est appelée et réécrivez l’attribut.", "code": "&lt;button <span class=\"k\">type<\/span>=<span class=\"s\">\"button\"<\/span> onClick={supprimer(article.id)}&gt;\n    Supprimer\n&lt;/button&gt;", "rendre": "La cause, le moment de l’appel et l’attribut corrigé.", "attendu": ["les parenthèses appellent supprimer pendant le rendu", "appelée à chaque affichage du bouton", "onClick={() =&gt; supprimer(article.id)}"], "corrige": "<p><b>Cause<\/b> : <code>supprimer(article.id)<\/code> est exécutée tout de suite ; <code>onClick<\/code> reçoit son résultat (<code>undefined<\/code>) au lieu d’une fonction.<\/p><p><b>Moment<\/b> : pendant le rendu, à chaque affichage du bouton. Comme elle change le state, elle provoque un nouveau rendu, qui la rappelle… d’où la boucle.<\/p><p><b>Correction<\/b> : <code>onClick={() =&gt; supprimer(article.id)}<\/code><\/p>"}, {"id": "dg2", "type": "diag", "th": "fleches", "thl": "Fonctions fléchées", "titre": "Liste de salles", "enonce": "Le tableau <code>lignes<\/code> doit contenir deux éléments <code>li<\/code>. Il contient deux valeurs <code>undefined<\/code>. Repérez la cause, expliquez le résultat et corrigez le calcul.", "code": "<span class=\"k\">const<\/span> salles = [<span class=\"s\">'Bleue'<\/span>, <span class=\"s\">'Verte'<\/span>];\n<span class=\"k\">const<\/span> lignes = salles.map((salle) =&gt; {\n    &lt;li key={salle}&gt;{salle}&lt;/li&gt;\n});", "rendre": "La cause, son effet et le code corrigé.", "attendu": ["accolades = bloc sans return", "chaque appel renvoie undefined", "salles.map((salle) =&gt; &lt;li key={salle}&gt;{salle}&lt;/li&gt;)"], "corrige": "<p><b>Cause<\/b> : avec des accolades, la fonction fléchée est un bloc d’instructions. Sans <code>return<\/code>, elle renvoie <code>undefined<\/code>.<\/p><p><b>Effet<\/b> : le JSX est créé puis jeté ; <code>map<\/code> range <code>undefined<\/code> pour chaque salle.<\/p><p><b>Correction<\/b> :<\/p><p><code>const lignes = salles.map((salle) =&gt; &lt;li key={salle}&gt;{salle}&lt;/li&gt;);<\/code><\/p><p>ou garder les accolades et écrire <code>return &lt;li key={salle}&gt;{salle}&lt;/li&gt;;<\/code><\/p>"}, {"id": "dg3", "type": "diag", "th": "immutabilite", "thl": "Immutabilité", "titre": "Liste d’invités", "enonce": "Un clic sur « Ajouter » ne fait rien apparaître. Repérez la cause et corrigez la fonction.", "code": "<span class=\"k\">const<\/span> [invites, setInvites] = useState&lt;string[]&gt;([]);\n\n<span class=\"k\">function<\/span> ajouter(nom: string) {\n    invites.push(nom);\n    setInvites(invites);\n}", "rendre": "La cause et la fonction corrigée.", "attendu": ["push modifie le tableau existant", "même tableau → React ne voit pas de changement", "setInvites([...invites, nom])"], "corrige": "<p><b>Cause<\/b> : <code>push<\/code> modifie le tableau du state, puis on redonne <b>le même<\/b> tableau au setter. React compare l’ancien et le nouveau : identiques, donc pas de nouveau rendu.<\/p><p><b>Correction<\/b> :<\/p><p><code>function ajouter(nom: string) { setInvites([...invites, nom]); }<\/code><\/p>"}, {"id": "dg4", "type": "diag", "th": "router", "thl": "React Router", "titre": "Fiche introuvable", "enonce": "Les <code>id<\/code> des concerts sont des nombres. La fiche affiche toujours « Concert introuvable » et TypeScript souligne la comparaison. Repérez la cause et corrigez.", "code": "<span class=\"k\">const<\/span> { id } = useParams();\n<span class=\"k\">const<\/span> concert = props.concerts.find((c) =&gt; c.id === id);", "rendre": "La cause et la ligne corrigée.", "attendu": ["useParams renvoie du texte", "nombre === texte est toujours faux", "c.id === Number(id)"], "corrige": "<p><b>Cause<\/b> : les paramètres d’adresse sont du <b>texte<\/b> (<code>'37'<\/code>). <code>37 === '37'<\/code> est faux : <code>===<\/code> ne convertit pas.<\/p><p><b>Correction<\/b> :<\/p><p><code>const concert = props.concerts.find((c) =&gt; c.id === Number(id));<\/code><\/p>"}, {"id": "dg5", "type": "diag", "th": "tableaux", "thl": "Tableaux", "titre": "Recherche vide", "enonce": "Quelle que soit la saisie, la liste filtrée est vide. Repérez la cause et corrigez le calcul.", "code": "<span class=\"k\">const<\/span> visibles = concerts.filter((concert) =&gt; {\n    concert.artist.toLowerCase().includes(texte);\n});", "rendre": "La cause et le calcul corrigé.", "attendu": ["bloc sans return → undefined = faux", "aucun élément gardé", "return … ou retirer les accolades"], "corrige": "<p><b>Cause<\/b> : la fonction a des accolades mais pas de <code>return<\/code> : elle renvoie <code>undefined<\/code> pour chaque concert. <code>filter<\/code> lit <code>undefined<\/code> comme « faux » et ne garde rien.<\/p><p><b>Correction<\/b> :<\/p><p><code>const visibles = concerts.filter((concert) =&gt; concert.artist.toLowerCase().includes(texte));<\/code><\/p>"}, {"id": "dg6", "type": "diag", "th": "formulaires", "thl": "Formulaires", "titre": "Formulaire qui efface tout", "enonce": "Au clic sur « Enregistrer », la page clignote, le nom n’est pas enregistré et la sélection de concerts est perdue. Repérez la cause et corrigez.", "code": "<span class=\"k\">function<\/span> handleSubmit() {\n    <span class=\"k\">const<\/span> nom = brouillon.trim();\n    <span class=\"k\">if<\/span> (nom.length &lt; 2) <span class=\"k\">return<\/span>;\n    props.onValider(nom);\n}\n\n&lt;form onSubmit={handleSubmit}&gt; … &lt;/form&gt;", "rendre": "La cause et la fonction corrigée.", "attendu": ["pas de preventDefault", "le navigateur recharge la page → state perdu", "event.preventDefault() en première ligne"], "corrige": "<p><b>Cause<\/b> : sans <code>event.preventDefault()<\/code>, le navigateur envoie le formulaire et <b>recharge la page<\/b> : tout le state repart de zéro.<\/p><p><b>Correction<\/b> :<\/p><p><code>function handleSubmit(event: SubmitEvent&lt;HTMLFormElement&gt;) {<\/code><\/p><p><code>    event.preventDefault();<\/code><\/p><p><code>    …<\/code><\/p><p><code>}<\/code><\/p><p>avec <code>import type {SubmitEvent} from \"react\";<\/code><\/p>"}, {"id": "dg7", "type": "diag", "th": "listes", "thl": "Listes et key", "titre": "Clé mal placée", "enonce": "L’avertissement « unique key » reste affiché alors que la carte a une <code>key<\/code>. Repérez la cause et corrigez.", "code": "<span class=\"c\">// ConcertCard.tsx<\/span>\n&lt;li key={props.concert.id} className=<span class=\"s\">\"show\"<\/span>&gt;…&lt;/li&gt;\n\n<span class=\"c\">// Page<\/span>\n{concerts.map((c) =&gt; &lt;ConcertCard concert={c} /&gt;)}", "rendre": "La cause et la correction.", "attendu": ["la key doit être sur l’élément renvoyé par map", "&lt;ConcertCard key={c.id} concert={c} /&gt;"], "corrige": "<p><b>Cause<\/b> : React lit la <code>key<\/code> sur l’élément <b>renvoyé par le <code>map<\/code><\/b>, ici <code>&lt;ConcertCard&gt;<\/code>. Celle du <code>li<\/code>, à l’intérieur, ne compte pas pour cette liste.<\/p><p><b>Correction<\/b> : <code>{concerts.map((c) =&gt; &lt;ConcertCard key={c.id} concert={c} /&gt;)}<\/code><\/p>"}, {"id": "dg8", "type": "diag", "th": "effets", "thl": "useEffect", "titre": "Requêtes sans fin", "enonce": "L’onglet Réseau du navigateur montre des demandes de <code>concerts.json<\/code> qui ne s’arrêtent jamais. Repérez la cause et corrigez pour charger une seule fois à l’ouverture.", "code": "<span class=\"k\">const<\/span> [concerts, setConcerts] = useState&lt;Concert[]&gt;([]);\n\nuseEffect(() =&gt; {\n    <span class=\"k\">async<\/span> <span class=\"k\">function<\/span> charger() {\n        <span class=\"k\">const<\/span> response = <span class=\"k\">await<\/span> fetch(<span class=\"s\">'/data/concerts.json'<\/span>);\n        setConcerts(<span class=\"k\">await<\/span> response.json());\n    }\n    charger();\n});", "rendre": "La cause et la correction.", "attendu": ["pas de tableau → effet après chaque rendu", "setConcerts crée un nouveau tableau → nouveau rendu → effet… boucle", "ajouter [] comme second argument"], "corrige": "<p><b>Cause<\/b> : sans tableau de dépendances, l’effet s’exécute après <b>chaque<\/b> rendu. Chaque réponse donne un nouveau tableau à <code>setConcerts<\/code>, donc un nouveau rendu, qui relance l’effet : boucle de requêtes.<\/p><p><b>Correction<\/b> : terminer par <code>}, []);<\/code> → une seule exécution à l’ouverture (deux en développement, à cause de StrictMode).<\/p>"}, {"id": "dg9", "type": "diag", "th": "props", "thl": "Props", "titre": "Réservation refusée", "enonce": "TypeScript souligne l’appel. Repérez l’erreur et corrigez la ligne.", "code": "<span class=\"k\">type<\/span> BookingProps = {\n    onBook: (seats: number) =&gt; void\n}\n\n<span class=\"c\">// Dans le composant :<\/span>\nprops.onBook(<span class=\"s\">'2'<\/span>);", "rendre": "La cause et la ligne corrigée.", "attendu": ["le type attend un number, on donne un texte", "props.onBook(2)"], "corrige": "<p><b>Cause<\/b> : le type annonce une fonction qui reçoit un <b>nombre<\/b> ; <code>'2'<\/code> est un texte.<\/p><p><b>Correction<\/b> : <code>props.onBook(2);<\/code> (ou <code>props.onBook(Number(saisie))<\/code> si la valeur vient d’un champ).<\/p>"}, {"id": "dg10", "type": "diag", "th": "async", "thl": "Asynchrone", "titre": "Erreur trompeuse", "enonce": "Le fichier est absent : le serveur répond 404 avec une page HTML. La console affiche « Unexpected token '&lt;' … is not valid JSON ». Repérez la cause et corrigez.", "code": "<span class=\"k\">try<\/span> {\n    <span class=\"k\">const<\/span> response = <span class=\"k\">await<\/span> fetch(<span class=\"s\">'/data/concerts.json'<\/span>);\n    <span class=\"k\">const<\/span> data = <span class=\"k\">await<\/span> response.json();\n    setConcerts(data);\n} <span class=\"k\">catch<\/span> {\n    setStatus(<span class=\"s\">'error'<\/span>);\n}", "rendre": "La cause et le code corrigé.", "attendu": ["fetch ne rejette pas sur 404", "response.ok n’est pas testé → json() lit du HTML", "if (!response.ok) throw new Error(…)"], "corrige": "<p><b>Cause<\/b> : une réponse 404 n’est pas un échec pour <code>fetch<\/code>. Comme <code>response.ok<\/code> n’est pas testé, <code>response.json()<\/code> essaie de lire la page HTML d’erreur, qui commence par <code>&lt;<\/code>.<\/p><p><b>Correction<\/b> : juste après le <code>fetch<\/code> :<\/p><p><code>if (!response.ok) { throw new Error('Lecture impossible'); }<\/code><\/p><p>Avec Vite en développement, un fichier absent renvoie même <code>index.html<\/code> avec le statut 200 : là, c’est <code>response.json()<\/code> qui échoue et le <code>catch<\/code> qui protège.<\/p>"}];
+var CLE = 'theorie-react-v1';
+function lire(){ try { var t = localStorage.getItem(CLE); return t ? JSON.parse(t) : {erreurs: []}; } catch (e) { return {erreurs: []}; } }
+function ecrire(){ try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) {} }
+var etat = lire(); if (!Array.isArray(etat.erreurs)) etat.erreurs = [];
+function marque(id, juste){
+  var i = etat.erreurs.indexOf(id);
+  if (juste && i >= 0) etat.erreurs.splice(i, 1);
+  if (!juste && i < 0) etat.erreurs.push(id);
+  ecrire(); majBadge();
+}
+function majBadge(){
+  document.getElementById('nb-err').textContent = etat.erreurs.length;
+  document.getElementById('chip-err').textContent = 'Mes erreurs (' + etat.erreurs.length + ')';
+}
+function melange(t){ t = t.slice(); for (var i = t.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = t[i]; t[i] = t[j]; t[j] = x; } return t; }
+var LET = ['A', 'B', 'C', 'D'];
+var TYP = {qcm: 'QCM', lecture: 'Lecture de code', diag: 'Diagnostic'};
+function el(html){ var d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; }
+
+/* ---------- onglets ---------- */
+function montre(v){
+  document.querySelectorAll('.vue').forEach(function(x){ x.classList.toggle('on', x.id === v); });
+  document.querySelectorAll('.tab').forEach(function(x){ x.classList.toggle('on', x.dataset.vue === v); });
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.tab').forEach(function(b){ b.addEventListener('click', function(){ montre(b.dataset.vue); }); });
+function versChapitre(th){
+  montre('comprendre');
+  var s = document.getElementById('ch-' + th); if (s) s.scrollIntoView({block: 'start'});
+}
+
+/* ---------- copier ---------- */
+document.addEventListener('click', function(e){
+  var b = e.target.closest('.cp'); if (!b) return;
+  var txt = b.closest('.code').querySelector('pre').innerText;
+  function fini(){ b.textContent = 'Copié'; setTimeout(function(){ b.textContent = 'Copier'; }, 1200); }
+  if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(txt).then(fini, function(){ secours(txt); fini(); }); }
+  else { secours(txt); fini(); }
+});
+function secours(t){ var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} a.remove(); }
+
+/* ---------- navigation latérale ---------- */
+var liens = document.querySelectorAll('.side a');
+var obs = 'IntersectionObserver' in window ? new IntersectionObserver(function(es){
+  es.forEach(function(en){ if (en.isIntersecting) { liens.forEach(function(a){ a.classList.toggle('on', a.dataset.ch === en.target.id.slice(3)); }); } });
+}, {rootMargin: '-80px 0px -70% 0px'}) : null;
+if (obs) document.querySelectorAll('.chap').forEach(function(s){ obs.observe(s); });
+document.querySelectorAll('.vers-q').forEach(function(b){ b.addEventListener('click', function(){ filtre.th = b.dataset.th; filtre.err = false; majChips(); lancer(); montre('entrainer'); }); });
+
+/* ---------- rendu d'une question ---------- */
+function entete(q, num){
+  return '<div class="meta"><span class="tag t-' + q.type + '">' + TYP[q.type] + '</span><span class="tag">' + q.thl + '</span></div>' +
+    '<h3>' + (num ? '<span class="qnum">' + num + '</span>' : '') + q.titre + '</h3><p>' + q.enonce + '</p>' +
+    (q.code ? '<div class="code"><pre><code>' + q.code + '</code></pre></div>' : '');
+}
+function blocCorrige(q){
+  return '<p><b>Points attendus</b></p><ul class="attendu">' + q.attendu.map(function(a){ return '<li>' + a + '</li>'; }).join('') + '</ul>' + q.corrige;
+}
+function lienCh(q){ return '<p><button class="lien-ch" type="button" data-th="' + q.th + '">Revoir la notion : ' + q.thl + ' →</button></p>'; }
+document.addEventListener('click', function(e){ var b = e.target.closest('.lien-ch'); if (b) versChapitre(b.dataset.th); });
+
+/* ---------- S'entraîner ---------- */
+var filtre = {th: '', type: '', err: false};
+var serie = [], pos = 0, bonnes = 0, faites = 0, reponses = {};
+function majChips(){
+  document.querySelectorAll('#ch-th .chip').forEach(function(c){ c.classList.toggle('on', c.dataset.th === filtre.th && !filtre.err); });
+  document.querySelectorAll('#ch-type .chip').forEach(function(c){ c.classList.toggle('on', c.dataset.type === filtre.type); });
+  document.getElementById('chip-err').classList.toggle('on', filtre.err);
+}
+document.querySelectorAll('#ch-th .chip').forEach(function(c){ c.addEventListener('click', function(){ filtre.th = c.dataset.th; filtre.err = false; majChips(); lancer(); }); });
+document.querySelectorAll('#ch-type .chip').forEach(function(c){ c.addEventListener('click', function(){ filtre.type = c.dataset.type; majChips(); lancer(); }); });
+document.getElementById('chip-err').addEventListener('click', function(){ filtre.err = !filtre.err; majChips(); lancer(); });
+document.getElementById('melanger').addEventListener('click', function(){ lancer(); });
+function lancer(){
+  serie = melange(Q.filter(function(q){
+    return (filtre.err ? etat.erreurs.indexOf(q.id) >= 0 : (filtre.th === '' || q.th === filtre.th)) && (filtre.type === '' || q.type === filtre.type);
+  }));
+  pos = 0; bonnes = 0; faites = 0; reponses = {};
+  affiche();
+}
+function affiche(){
+  var zone = document.getElementById('question');
+  var info = document.getElementById('info');
+  if (!serie.length) { info.textContent = ''; zone.innerHTML = '<div class="vide">' + (filtre.err ? 'Aucune erreur à revoir. Bravo.' : 'Aucune question pour ce choix.') + '</div>'; navBtns(); return; }
+  var q = serie[pos];
+  info.innerHTML = 'Question <b>' + (pos + 1) + '</b> / ' + serie.length + ' · bonnes réponses <b>' + bonnes + '</b> / ' + faites;
+  var c = el('<div class="carte">' + entete(q) + '</div>');
+  var r = reponses[q.id];
+  if (q.type === 'qcm') {
+    var opts = el('<div class="opts"></div>');
+    q.opts.forEach(function(o, i){
+      var b = el('<button class="opt" type="button"><span class="l">' + LET[i] + '</span><span>' + o + '</span></button>');
+      if (r !== undefined) { b.disabled = true; if (i === q.rep) b.classList.add('bon'); else if (i === r) b.classList.add('faux'); }
+      b.addEventListener('click', function(){
+        if (reponses[q.id] !== undefined) return;
+        reponses[q.id] = i; faites++; if (i === q.rep) bonnes++;
+        marque(q.id, i === q.rep); affiche();
+      });
+      opts.appendChild(b);
+    });
+    c.appendChild(opts);
+    if (r !== undefined) {
+      var juste = r === q.rep;
+      c.appendChild(el('<div class="retour ' + (juste ? 'ok' : 'ko') + '"><span class="verdict">' + (juste ? 'Juste.' : 'Faux, la réponse est ' + LET[q.rep] + '.') + '</span><p>' + q.expl + '</p>' + lienCh(q) + '</div>'));
+    }
+  } else {
+    c.appendChild(el('<p class="rendre">À rendre · <b>' + q.rendre + '</b></p>'));
+    if (r === undefined || r === 'vu') {
+      var ta = el('<textarea placeholder="Écris ta réponse ici avant de regarder la correction (facultatif)"></textarea>');
+      ta.value = reponses['t-' + q.id] || '';
+      ta.addEventListener('input', function(){ reponses['t-' + q.id] = ta.value; });
+      c.appendChild(ta);
+    }
+    if (r === undefined) {
+      var voir = el('<div class="auto"><button class="btn prim" type="button">Voir la correction</button></div>');
+      voir.querySelector('button').addEventListener('click', function(){ reponses[q.id] = 'vu'; affiche(); });
+      c.appendChild(voir);
+    } else {
+      var box = el('<div class="retour">' + blocCorrige(q) + lienCh(q) + '</div>');
+      if (r === 'vu') {
+        var auto = el('<div class="auto"><button class="btn" type="button" data-v="1">Je l’avais ✓</button><button class="btn" type="button" data-v="0">Raté ✗</button></div>');
+        auto.querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){
+          var juste = b.dataset.v === '1'; reponses[q.id] = juste ? 'ok' : 'ko'; faites++; if (juste) bonnes++; marque(q.id, juste); affiche(); }); });
+        box.appendChild(auto);
+      } else {
+        box.classList.add(r); box.insertBefore(el('<span class="verdict">' + (r === 'ok' ? 'Compté juste.' : 'Compté faux : à revoir.') + '</span>'), box.firstChild);
+      }
+      c.appendChild(box);
+    }
+  }
+  zone.innerHTML = ''; zone.appendChild(c); navBtns();
+}
+function navBtns(){
+  document.getElementById('prec').disabled = pos <= 0;
+  document.getElementById('suiv').disabled = pos >= serie.length - 1;
+}
+document.getElementById('prec').addEventListener('click', function(){ if (pos > 0) { pos--; affiche(); } });
+document.getElementById('suiv').addEventListener('click', function(){ if (pos < serie.length - 1) { pos++; affiche(); window.scrollTo(0, 0); } });
+document.addEventListener('keydown', function(e){
+  if (!document.getElementById('entrainer').classList.contains('on') || e.target.tagName === 'TEXTAREA') return;
+  var k = e.key.toUpperCase(), i = LET.indexOf(k);
+  if (i >= 0) { var b = document.querySelectorAll('#question .opt')[i]; if (b && !b.disabled) b.click(); }
+  if (e.key === 'ArrowRight' || e.key === 'Enter') document.getElementById('suiv').click();
+  if (e.key === 'ArrowLeft') document.getElementById('prec').click();
+});
+
+/* ---------- Examen blanc ---------- */
+var sujet = [], choix = {}, auto = {}, corrige = false;
+function tirer(type, n){ return melange(Q.filter(function(q){ return q.type === type; })).slice(0, n); }
+function nouveau(){
+  sujet = tirer('qcm', 8).concat(tirer('lecture', 2), tirer('diag', 2));
+  choix = {}; auto = {}; corrige = false; dessineExam(); window.scrollTo(0, 0);
+}
+document.getElementById('nouveau').addEventListener('click', nouveau);
+document.getElementById('corriger').addEventListener('click', function(){ corrige = true; dessineExam(); window.scrollTo(0, 0); });
+function dessineExam(){
+  var z = document.getElementById('sujet'); z.innerHTML = '';
+  document.getElementById('corriger').disabled = corrige || !sujet.length;
+  var sc = document.getElementById('score-exam');
+  if (corrige) {
+    var qcm = sujet.filter(function(q){ return q.type === 'qcm'; });
+    var bq = qcm.filter(function(q){ return choix[q.id] === q.rep; }).length;
+    var courtes = sujet.filter(function(q){ return q.type !== 'qcm'; });
+    var bc = courtes.filter(function(q){ return auto[q.id] === 'ok'; }).length;
+    var reste = courtes.filter(function(q){ return auto[q.id] === undefined; }).length;
+    var note = Math.round((bq + bc) / sujet.length * 5 * 4) / 4;
+    sc.innerHTML = '<div class="score"><div class="gros">' + note.toString().replace('.', ',') + ' <span>/ 5</span></div>' +
+      '<div>QCM <b>' + bq + '</b> / 8 · réponses courtes <b>' + bc + '</b> / 4' + (reste ? ' (encore ' + reste + ' à évaluer toi-même ci-dessous)' : '') + '</div></div>';
+    qcm.forEach(function(q){ marque(q.id, choix[q.id] === q.rep); });
+  } else sc.innerHTML = '';
+  sujet.forEach(function(q, n){
+    var c = el('<div class="carte">' + entete(q, 'Q' + (n + 1)) + '</div>');
+    if (q.type === 'qcm') {
+      var opts = el('<div class="opts"></div>');
+      q.opts.forEach(function(o, i){
+        var b = el('<button class="opt" type="button"><span class="l">' + LET[i] + '</span><span>' + o + '</span></button>');
+        if (corrige) { b.disabled = true; if (i === q.rep) b.classList.add('bon'); else if (i === choix[q.id]) b.classList.add('faux'); }
+        else if (choix[q.id] === i) b.classList.add('choisi');
+        b.addEventListener('click', function(){ if (corrige) return; choix[q.id] = i; dessineExam(); });
+        opts.appendChild(b);
+      });
+      c.appendChild(opts);
+      if (corrige) {
+        var j = choix[q.id] === q.rep;
+        c.appendChild(el('<div class="retour ' + (j ? 'ok' : 'ko') + '"><span class="verdict">' + (j ? 'Juste.' : (choix[q.id] === undefined ? 'Sans réponse' : 'Faux') + ', la réponse est ' + LET[q.rep] + '.') + '</span><p>' + q.expl + '</p>' + lienCh(q) + '</div>'));
+      }
+    } else {
+      c.appendChild(el('<p class="rendre">À rendre · <b>' + q.rendre + '</b></p>'));
+      var ta = el('<textarea placeholder="Ta réponse"></textarea>'); ta.value = choix['t-' + q.id] || ''; ta.readOnly = corrige;
+      ta.addEventListener('input', function(){ choix['t-' + q.id] = ta.value; });
+      c.appendChild(ta);
+      if (corrige) {
+        var box = el('<div class="retour">' + blocCorrige(q) + lienCh(q) + '</div>');
+        if (auto[q.id] === undefined) {
+          var a = el('<div class="auto"><button class="btn" type="button" data-v="ok">Je l’avais ✓</button><button class="btn" type="button" data-v="ko">Raté ✗</button></div>');
+          a.querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){ auto[q.id] = b.dataset.v; marque(q.id, b.dataset.v === 'ok'); var y = window.scrollY; dessineExam(); window.scrollTo(0, y); }); });
+          box.appendChild(a);
+        } else { box.classList.add(auto[q.id]); box.insertBefore(el('<span class="verdict">' + (auto[q.id] === 'ok' ? 'Compté juste.' : 'Compté faux : à revoir.') + '</span>'), box.firstChild); }
+        c.appendChild(box);
+      }
+    }
+    z.appendChild(c);
+  });
+}
+
+majBadge(); majChips(); lancer();
+})();
+</script>
+</body>
+</html>
